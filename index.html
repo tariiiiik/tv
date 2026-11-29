@@ -83,6 +83,8 @@
             overflow: hidden;
             text-overflow: ellipsis;
         }
+
+        /* MENU DES ÉPISODES DE LA PLAYLIST */
         #playlist-modal {
             position: fixed;
             top: 0;
@@ -129,6 +131,8 @@
             background: #e50914;
             transform: scale(1.06);
         }
+
+        /* LECTEUR VIDÉO */
         #player-overlay {
             position: fixed;
             top: 0;
@@ -139,42 +143,16 @@
             display: none;
             z-index: 9999;
         }
-        #top-shield {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 85px;
-            background: linear-gradient(to bottom, rgba(0,0,0,0.95), transparent);
-            z-index: 10000;
-        }
-        #pause-shield {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: calc(100% - 60px);
-            background: rgba(15, 15, 15, 0.96);
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 10000;
-            color: #fff;
-            font-size: 2rem;
-            font-weight: bold;
-            cursor: pointer;
-        }
         #player-controls {
             position: absolute;
             top: 20px;
             right: 20px;
             display: flex;
             gap: 15px;
-            z-index: 10002;
+            z-index: 10000;
         }
         .player-btn {
-            background: rgba(20, 20, 20, 0.9);
+            background: rgba(20, 20, 20, 0.85);
             color: #fff;
             border: 3px solid #fff;
             border-radius: 10px;
@@ -195,73 +173,85 @@
 </head>
 <body>
 
-    <h1>Nouvelles Vidéos!++</h1>
+    <h1>Nouvelles Vidéos!---</h1>
     
     <div class="grid" id="main-grid">
-        <!-- 1. PLAYLIST COMPLÈTE -->
-        <div class="video-card focused" 
-             data-playlist="PLKvSfulVM6uk1YPeTenXKEmI_ycJ1eY_4" 
-             data-episodes="40"
+
+
+        <!-- =======================================================
+             2. PLAYLIST MANUELLE (Liste d'IDs séparés par des virgules)
+             ======================================================= -->
+        <div class="video-card" 
+             data-videos="lsovz0xe1zs, _kefXMBPZXo, ibZVeK425xI, qZlx2XzMYIo, chWbpJ9ehww" 
              onclick="handleCardClick(this)">
-            <span class="playlist-badge">40 حلقات</span>
-            <img class="video-thumb" src="https://ytimg.com">
-            <p>رماح - ذئب الجبل</p>
+            <span class="playlist-badge">PLAYLIST</span>
+            <img class="video-thumb" src="https://hkaya.info/sites/default/files/remi_0.jpg">
+            <p>دروب ريمي - مختارات</p>
         </div>
 
-        <!-- 2. VIDÉO UNIQUE -->
+        <!-- =======================================================
+             3. VIDÉO UNIQUE (Un seul ID vidéo)
+             ======================================================= -->
         <div class="video-card" 
-             data-video="_kefXMBPZXo" 
+             data-video="RJpQo78JvT8" 
              onclick="handleCardClick(this)">
-            <img class="video-thumb" src="https://gstatic.com">
-            <p>دروب ريمي الحلقة 2</p>
+            <img class="video-thumb" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQHoEwIpCsoR2yi5nHQg1Y4jhh2bIZ33tgumxVTEKNThQ&s=10">
+            <p>نبيل العوضي | قصة نوح عليه السلام و الطوفان العظيم</p>
         </div>
+
     </div>
 
+    <!-- FENÊTRE DE SÉLECTION D'ÉPISODE (NE PAS TOUCHER) -->
     <div id="playlist-modal">
         <h2 id="modal-title"></h2>
         <div id="episode-list"></div>
     </div>
 
+    <!-- LECTEUR PLEIN ÉCRAN (NE PAS TOUCHER) -->
     <div id="player-overlay">
-        <div id="top-shield"></div>
-        <div id="pause-shield" onclick="resumeVideo()">⏸ إيقاف مؤقت (اضغط للمتابعة)</div>
         <div id="player-controls">
             <button id="next-ep-btn" class="player-btn" onclick="playNextEpisode()" style="display:none;">الحلقة التالية ⏭</button>
             <button id="close-btn" class="player-btn" onclick="closeVideo()">✖ إغلاق</button>
         </div>
-        <!-- VOTRE IFRAME D'ORIGINE AVEC referrerpolicy QUI FONCTIONNE SUR TV -->
         <iframe id="video-frame" allow="autoplay; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     </div>
 
-    <script src="https://youtube.com"></script>
     <script>
-        // PART 2 STARTS HERE
-
-                let ytPlayer = null;
-        let mode = 'grid';
+        let mode = 'grid'; // 'grid' | 'playlist' | 'playing'
         let gridIndex = 0;
         let epIndex = 0;
 
-        let activePlaylistId = '';
-        let activeSingleId = '';
-        let totalEpisodes = 0;
+        // Variables de la playlist en cours
+        let currentPlaylistType = null; // 'youtube' | 'custom' | null
+        let currentPlaylistId = '';
+        let currentCustomIds = [];
+        let currentTotalEpisodes = 0;
         let currentEpisodeIdx = 0;
 
+        // Lit automatiquement les infos directement depuis le <div> cliqué
         function handleCardClick(card) {
             const title = card.querySelector('p').innerText;
-            const plId = card.getAttribute('data-playlist');
-            const vidId = card.getAttribute('data-video');
+            const ytPlaylistId = card.getAttribute('data-playlist');
+            const customVideos = card.getAttribute('data-videos');
+            const singleVideo = card.getAttribute('data-video');
 
-            if (plId) {
-                activePlaylistId = plId.trim();
-                activeSingleId = '';
-                totalEpisodes = parseInt(card.getAttribute('data-episodes')) || 40;
-                openEpisodeMenu(title, totalEpisodes);
-            } else if (vidId) {
-                activePlaylistId = '';
-                activeSingleId = vidId.trim();
+            if (ytPlaylistId) {
+                currentPlaylistType = 'youtube';
+                currentPlaylistId = ytPlaylistId;
+                currentTotalEpisodes = parseInt(card.getAttribute('data-episodes')) || 1;
+                openEpisodeMenu(title, currentTotalEpisodes);
+            } 
+            else if (customVideos) {
+                currentPlaylistType = 'custom';
+                currentCustomIds = customVideos.split(',').map(function(id) { return id.trim(); }).filter(Boolean);
+                currentTotalEpisodes = currentCustomIds.length;
+                openEpisodeMenu(title, currentTotalEpisodes);
+            } 
+            else if (singleVideo) {
+                currentPlaylistType = null;
                 document.getElementById('next-ep-btn').style.display = 'none';
-                loadIframeUrl('https://youtube.com' + '/embed/' + activeSingleId + '?autoplay=1&controls=1&rel=0&enablejsapi=1');
+                const baseUrl = 'https://youtube.com' + '/embed/';
+                startIframe(baseUrl + singleVideo.trim() + '?autoplay=1&controls=1&rel=0');
             }
         }
 
@@ -273,94 +263,66 @@
             const listEl = document.getElementById('episode-list');
             listEl.innerHTML = '';
 
+            // Bouton Retour
             const backBtn = document.createElement('button');
             backBtn.className = 'ep-btn focused';
             backBtn.innerText = '⬅ رجوع';
             backBtn.onclick = closePlaylist;
             listEl.appendChild(backBtn);
 
-            for (let i = 0; i < count; i++) {
+                         // Création automatique des boutons d'épisodes
+                for (let i = 0; i < count; i++) {
                 const btn = document.createElement('button');
                 btn.className = 'ep-btn';
                 btn.innerText = 'الحلقة ' + (i + 1);
-                btn.onclick = (function(index) {
-                    return function() { playEpisode(index); };
-                })(i);
+                btn.onclick = function() { playEpisode(i); };
                 listEl.appendChild(btn);
             }
+
 
             document.getElementById('playlist-modal').style.display = 'flex';
         }
 
-        function playEpisode(idx) {
+            function playEpisode(idx) {
             currentEpisodeIdx = idx;
-            const hasNext = idx + 1 < totalEpisodes;
+            const hasNext = idx + 1 < currentTotalEpisodes;
             document.getElementById('next-ep-btn').style.display = hasNext ? 'inline-block' : 'none';
-            const url = 'https://youtube.com' + '/embed/videoseries?list=' + activePlaylistId + '&index=' + idx + '&autoplay=1&controls=1&rel=0&enablejsapi=1';
-            loadIframeUrl(url, idx);
+            const baseUrl = 'https://youtube.com' + '/embed/';
+
+            if (currentPlaylistType === 'youtube') {
+                startIframe(baseUrl + 'videoseries?list=' + currentPlaylistId + '&index=' + idx + '&autoplay=1&controls=1&rel=0');
+            } else if (currentPlaylistType === 'custom') {
+                startIframe(baseUrl + currentCustomIds[idx] + '?autoplay=1&controls=1&rel=0');
+            }
         }
 
+
         function playNextEpisode() {
-            if (!activePlaylistId) return;
-            if (currentEpisodeIdx + 1 < totalEpisodes) {
+            if (!currentPlaylistType) return;
+            if (currentEpisodeIdx + 1 < currentTotalEpisodes) {
                 playEpisode(currentEpisodeIdx + 1);
             }
         }
 
-        function resumeVideo() {
-            document.getElementById('pause-shield').style.display = 'none';
-            if (ytPlayer && typeof ytPlayer.playVideo === 'function') {
-                ytPlayer.playVideo();
-            }
-        }
-
-        function loadIframeUrl(url, targetIndex) {
+        function startIframe(url) {
             mode = 'playing';
-            document.getElementById('pause-shield').style.display = 'none';
-            const frame = document.getElementById('video-frame');
-            frame.src = url;
+            document.getElementById('video-frame').src = url;
             document.getElementById('player-overlay').style.display = 'block';
-
-            if (window.YT && window.YT.Player) {
-                ytPlayer = new YT.Player('video-frame', {
-                    events: {
-                        onReady: function(e) {
-                            if (typeof targetIndex === 'number' && targetIndex > 0) {
-                                e.target.playVideoAt(targetIndex);
-                            }
-                        },
-                        onStateChange: function(e) {
-                            if (e.data === YT.PlayerState.PAUSED) {
-                                document.getElementById('pause-shield').style.display = 'flex';
-                            } else if (e.data === YT.PlayerState.PLAYING) {
-                                document.getElementById('pause-shield').style.display = 'none';
-                            } else if (e.data === YT.PlayerState.ENDED) {
-                                if (activePlaylistId && currentEpisodeIdx + 1 < totalEpisodes) {
-                                    playNextEpisode();
-                                } else {
-                                    closeVideo();
-                                }
-                            }
-                        }
-                    }
-                });
-            }
         }
 
         function closeVideo() {
-            document.getElementById('pause-shield').style.display = 'none';
             document.getElementById('player-overlay').style.display = 'none';
-            document.getElementById('video-frame').src = '';
-            ytPlayer = null;
-            mode = activePlaylistId ? 'playlist' : 'grid';
+            document.getElementById('video-frame').src = "";
+            mode = currentPlaylistType ? 'playlist' : 'grid';
         }
 
         function closePlaylist() {
             document.getElementById('playlist-modal').style.display = 'none';
-            activePlaylistId = '';
+            currentPlaylistType = null;
             mode = 'grid';
         }
 
+        // Navigation télécommande TV
         document.addEventListener('keydown', function(e) {
             const isBack = (e.keyCode === 10009 || e.keyCode === 461 || e.key === "Backspace" || e.keyCode === 27);
 
@@ -368,10 +330,7 @@
                 if (isBack) {
                     closeVideo();
                     e.preventDefault();
-                } else if (e.keyCode === 13 && ytPlayer && typeof ytPlayer.getPlayerState === 'function') {
-                    if (ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) ytPlayer.pauseVideo();
-                    else resumeVideo();
-                } else if (e.keyCode === 39 && activePlaylistId) {
+                } else if (e.keyCode === 39 && currentPlaylistType) { 
                     playNextEpisode();
                 }
                 return;
@@ -384,7 +343,6 @@
                     return;
                 }
                 const btns = document.querySelectorAll('#episode-list .ep-btn');
-                if (!btns.length) return;
                 btns[epIndex].classList.remove('focused');
                 if (e.keyCode === 37 && epIndex > 0) epIndex--;
                 else if (e.keyCode === 39 && epIndex < btns.length - 1) epIndex++;
@@ -405,3 +363,4 @@
     </script>
 </body>
 </html>
+
