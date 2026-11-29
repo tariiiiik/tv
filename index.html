@@ -284,28 +284,30 @@
             listEl.appendChild(backBtn);
 
                          // Création automatique des boutons d'épisodes
-            for (let i = 0; i < count; i++) {
+                for (let i = 0; i < count; i++) {
                 const btn = document.createElement('button');
                 btn.className = 'ep-btn';
-                btn.innerText = `الحلقة ${i + 1}`;
-                btn.onclick = () => playEpisode(i);
+                btn.innerText = 'الحلقة ' + (i + 1);
+                btn.onclick = function() { playEpisode(i); };
                 listEl.appendChild(btn);
             }
+
 
             document.getElementById('playlist-modal').style.display = 'flex';
         }
 
-        function playEpisode(idx) {
+            function playEpisode(idx) {
             currentEpisodeIdx = idx;
             const hasNext = idx + 1 < currentTotalEpisodes;
             document.getElementById('next-ep-btn').style.display = hasNext ? 'inline-block' : 'none';
 
             if (currentPlaylistType === 'youtube') {
-                startIframe(`https://youtube.com{currentPlaylistId}&index=${idx}&autoplay=1&controls=1&rel=0`);
+                startIframe('https://youtube.com' + currentPlaylistId + '&index=' + idx + '&autoplay=1&controls=1&rel=0');
             } else if (currentPlaylistType === 'custom') {
-                startIframe(`https://youtube.com{currentCustomIds[idx]}?autoplay=1&controls=1&rel=0`);
+                startIframe('https://youtube.com' + currentCustomIds[idx] + '?autoplay=1&controls=1&rel=0');
             }
         }
+
 
         function playNextEpisode() {
             if (!currentPlaylistType) return;
