@@ -246,25 +246,23 @@
             const customVideos = card.getAttribute('data-videos');
             const singleVideo = card.getAttribute('data-video');
 
-            // Cas 1 : Playlist YouTube complète (data-playlist + data-episodes)
             if (ytPlaylistId) {
                 currentPlaylistType = 'youtube';
                 currentPlaylistId = ytPlaylistId;
                 currentTotalEpisodes = parseInt(card.getAttribute('data-episodes')) || 1;
                 openEpisodeMenu(title, currentTotalEpisodes);
             } 
-            // Cas 2 : Liste manuelle d'IDs (data-videos="id1, id2, ...")
             else if (customVideos) {
                 currentPlaylistType = 'custom';
-                currentCustomIds = customVideos.split(',').map(id => id.trim()).filter(Boolean);
+                currentCustomIds = customVideos.split(',').map(function(id) { return id.trim(); }).filter(Boolean);
                 currentTotalEpisodes = currentCustomIds.length;
                 openEpisodeMenu(title, currentTotalEpisodes);
             } 
-            // Cas 3 : Vidéo unique (data-video="id")
             else if (singleVideo) {
                 currentPlaylistType = null;
                 document.getElementById('next-ep-btn').style.display = 'none';
-                startIframe("https://youtube.com" + singleVideo.trim() + "?autoplay=1&controls=1&rel=0");
+                const baseUrl = 'https://youtube.com' + '/embed/';
+                startIframe(baseUrl + singleVideo.trim() + '?autoplay=1&controls=1&rel=0');
             }
         }
 
@@ -300,11 +298,12 @@
             currentEpisodeIdx = idx;
             const hasNext = idx + 1 < currentTotalEpisodes;
             document.getElementById('next-ep-btn').style.display = hasNext ? 'inline-block' : 'none';
+            const baseUrl = 'https://youtube.com' + '/embed/';
 
             if (currentPlaylistType === 'youtube') {
-                startIframe('https://youtube.com' + currentPlaylistId + '&index=' + idx + '&autoplay=1&controls=1&rel=0');
+                startIframe(baseUrl + 'videoseries?list=' + currentPlaylistId + '&index=' + idx + '&autoplay=1&controls=1&rel=0');
             } else if (currentPlaylistType === 'custom') {
-                startIframe('https://youtube.com' + currentCustomIds[idx] + '?autoplay=1&controls=1&rel=0');
+                startIframe(baseUrl + currentCustomIds[idx] + '?autoplay=1&controls=1&rel=0');
             }
         }
 
