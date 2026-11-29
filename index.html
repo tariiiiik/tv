@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
@@ -16,33 +16,14 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-height: 100vh;
-            padding: 20px 0;
+            min-height: 100vh; 
+            padding: 20px 0; /* Ajoute un espace de sécurité en haut et en bas sur mobile */
             box-sizing: border-box;
         }
         h1 {
             font-size: 2.5rem;
-            margin-bottom: 1rem;
-            color: #e50914;
-        }
-        .mode-bar {
             margin-bottom: 2rem;
-            display: flex;
-            gap: 15px;
-        }
-        .mode-btn {
-            background: #222;
-            color: #fff;
-            border: 3px solid #555;
-            padding: 10px 20px;
-            border-radius: 10px;
-            font-size: 1.1rem;
-            cursor: pointer;
-        }
-        .mode-btn.active {
-            border-color: #e50914;
-            background: #333;
-            font-weight: bold;
+            color: #e50914;
         }
         .grid {
             display: flex;
@@ -55,253 +36,879 @@
             background: #222;
             border: 4px solid transparent;
             border-radius: 20px;
-            width: 260px;
+            width: 250px;
+            /* Changement : hauteur automatique pour s'adapter proprement au contenu */
+            height: auto; 
             display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: flex-start;
             text-align: center;
             cursor: pointer;
             transition: transform 0.2s;
             padding: 15px;
             box-sizing: border-box;
-            text-decoration: none;
-            color: #fff;
+            overflow: hidden;
         }
         .video-card:hover, .video-card.focused {
             border-color: #ffffff;
             transform: scale(1.05);
             background: #333;
         }
+        
+        /* AJOUT : Styles pour redimensionner proprement les miniatures */
         .video-thumb {
             width: 100%;
-            aspect-ratio: 16 / 9;
-            object-fit: cover;
-            border-radius: 12px;
-            background: #000;
+            aspect-ratio: 16 / 9; /* Force le format standard d'une miniature */
+            object-fit: cover;    /* Rempli l'espace sans écraser ni étirer l'image */
+            object-position: center;
+            border-radius: 12px;  /* Optionnel : adoucit les angles de la miniature */
         }
+
         .video-card p {
             margin: 15px 0 5px 0;
             font-size: 1.2rem;
             font-weight: bold;
+            color: #fff;
             width: 100%;
+            /* Optionnel : empêche le texte de casser la mise en page s'il est trop long */
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
-
-        /* ÉCRAN DE CHOIX DES ÉPISODES */
-        #playlist-overlay {
+        #player-overlay {
             position: fixed;
             top: 0;
             left: 0;
             width: 100vw;
             height: 100vh;
-            background: rgba(20, 20, 20, 0.98);
+            background: #000;
             display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 9998;
-            padding: 40px;
-            box-sizing: border-box;
+            z-index: 9999;
         }
-        #playlist-title {
-            font-size: 2rem;
-            color: #e50914;
-            margin-bottom: 30px;
-            text-align: center;
-        }
-        #episode-buttons {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 20px;
-            justify-content: center;
-            max-width: 85%;
-            max-height: 70vh;
-            overflow-y: auto;
-            padding: 15px;
-        }
-        .ep-btn {
-            padding: 20px 30px;
-            font-size: 1.4rem;
-            font-weight: bold;
-            background: #222;
-            color: #fff;
-            border: 4px solid transparent;
-            border-radius: 15px;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-block;
-        }
-        .ep-btn:hover, .ep-btn.focused {
-            border-color: #ffffff;
-            background: #e50914;
-            transform: scale(1.08);
-        }
-        .ep-btn.back-btn {
-            background: #444;
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
         }
     </style>
 </head>
 <body>
 
-    <h1>Nouvelles Vidéos !</h1>
-
-    <!-- Choix du mode de lancement selon votre TV -->
-    <div class="mode-bar">
-        <button id="btn-tv" class="mode-btn active" onclick="setMode('tv')">Mode TV (://youtube.com)</button>
-        <button id="btn-web" class="mode-btn" onclick="setMode('web')">Mode Web / App YouTube</button>
-    </div>
-
+    <h1>Nouvelles Vidéos!</h1>
+    
     <div class="grid">
 
-        <!-- PLAYLIST YOUTUBE COMPLÈTE (avec ID de la 1ère vidéo + ID de la playlist) -->
-        <div class="video-card focused" onclick="openYoutubePlaylist('eIammuVO3Vo', 'PLGchhhaNoBRj2SWvbAjuY1dL8c38BpByM', 27, 'مطاردة الثعالب')">
-            <img class="video-thumb" src="https://ytimg.com" alt="مطاردة الثعالب">
-            <p>📂 مطاردة الثعالب (27)</p>
+
+<!-- VIDÉO 1 -->
+<div class="video-card" id="video-9" onclick="playVideo('_kefXMBPZXo')">
+<img class="video-thumb" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3PgwtbZ1uSg9hhZSxySNN21ueBlWY8pN8CKv4aFp51g&s=10">
+<p> دروب ريمي الحلقة 2 </p>
+</div>
+        
+<!-- VIDÉO 1 -->
+<div class="video-card" id="video-9" onclick="playVideo('DdPCewixmUk')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/DdPCewixmUk/mqdefault.jpg" alt="Miniature 9">
+<p> نبيل العوضي | هود عليه السلام يتحدى قوم عاد الجبابرة </p>
+</div>
+        
+ <!-- VIDÉO 1 -->
+<div class="video-card" id="video-9" onclick="playVideo('eQNMN-_QzgA')">
+<img class="video-thumb" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTInXa3f0ZXdv9u9viwg0f5izHqi6gRNgXf0zKMjIGMJw&s" alt="Miniature 9">
+<p> الملك الاسد سمبا الحلقة الثامنة بدون موسيقى </p>
+</div>   
+
+ <!-- VIDÉO 1 -->
+<div class="video-card" id="video-9" onclick="playVideo('z0nWAvnDtmw')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/z0nWAvnDtmw/mqdefault.jpg" alt="Miniature 9">
+<p> الكابتن ماجد الجزء الأول الحلقة 2 | كاملة بجودة عالية HD </p>
+</div>
+
+        
+<!-- VIDÉO 1 -->
+<div class="video-card" id="video-9" onclick="playVideo('lsovz0xe1zs')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/xDoB0r2MSEM/maxresdefault.jpg">
+<p> دروب ريمي الحلقة 1 </p>
+</div>
+        
+<!-- VIDÉO 1 -->
+<div class="video-card" id="video-9" onclick="playVideo('RJpQo78JvT8')">
+<img class="video-thumb" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRySi5ARoZgti3wj-0X2l-HZ6Tbfhuc8ntLFTBv0GUEyw&s=10">
+<p> نبيل العوضي | قصة نوح عليه السلام و الطوفان العظيم </p>
+</div>
+        
+ <!-- VIDÉO 1 -->
+<div class="video-card" id="video-9" onclick="playVideo('ikTgG36vh1A')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/ikTgG36vh1A/sddefault.jpg" alt="Miniature 9">
+<p> الملك الاسد سمبا الحلقة السابعة بدون موسيقى </p>
+</div>   
+
+ <!-- VIDÉO 1 -->
+<div class="video-card" id="video-9" onclick="playVideo('ZGFMA0sQ9j4')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/ZGFMA0sQ9j4/maxresdefault.jpg" alt="Miniature 9">
+<p> الكابتن ماجد الجزء الأول الحلقة 1 | كاملة بجودة عالية HD</p>
+</div>
+
+        
+<!-- VIDÉO 1 -->
+<div class="video-card" id="video-9" onclick="playVideo('8HOQIKt3uUQ')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/8HOQIKt3uUQ/maxresdefault.jpg">
+<p> نبيل العوضي | قصة أول رسول يبعثه الله لأهل الأرض </p>
+</div>
+<!-- VIDÉO 1 -->
+<div class="video-card" id="video-9" onclick="playVideo('8fAUzFl5eRI')">
+<img class="video-thumb" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ9vrKZq3H4h2N2sry_kgpKhkPcgqXCit-JpGmK4H0urw&s" alt="Miniature 9">
+<p> اول جريمة قتل  </p>
+</div>
+<!-- VIDÉO 1 -->
+<div class="video-card" id="video-9" onclick="playVideo('MLuVgXMFAJs')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/MLuVgXMFAJs/maxresdefault.jpg" alt="Miniature 9">
+<p> نبيل العوضي | قصة الشجرة التي نهى عنها آدم عليه السلام</p>
+</div>
+<!-- VIDÉO 1 -->
+<div class="video-card" id="video-9" onclick="playVideo('8UTKSiLnL7o')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/8UTKSiLnL7o/maxresdefault.jpg" alt="Miniature 9">
+<p> نبيل العوضي | فسجد الملائكة، قصة سجود الملائكة لآدم </p>
+</div>
+<!-- VIDÉO 1 -->
+<div class="video-card" id="video-9" onclick="playVideo('pB7uZzu2dLI')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/pB7uZzu2dLI/maxresdefault.jpg" alt="Miniature 9">
+<p> نبيل العوضي | قصة بداية الخلق وكيف خلق الله العالم </p>
+</div>
+        
+<!-- VIDÉO 1 -->
+<div class="video-card" id="video-9" onclick="playVideo('TJRE6_MFuKA')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/nWTyifDFDJg/hqdefault.jpg?sqp=-oaymwEmCOADEOgC8quKqQMa8AEB-AHAA4AC6AKKAgwIABABGHIgUSgvMA8=&rs=AOn4CLAiHs1oeng5DkRUw45_S1HFmR-6xw" alt="Miniature 9">
+<p> سمبا - الحلقة 6 </p>
+</div>
+
+<!-- VIDÉO 1 -->
+<div class="video-card" id="video-9" onclick="playVideo('SgZk6PmKwRw')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/h9HEpjHE9P4/maxresdefault.jpg" alt="Miniature 9">
+<p> سمبا - الحلقة 5 </p>
+</div>
+
+ <!-- VIDÉO 1 -->
+<div class="video-card" id="video-9" onclick="playVideo('RsYeZlUbvio')">
+<img class="video-thumb" src="https://i1.sndcdn.com/artworks-000232221261-ju5t0j-t1080x1080.jpg" alt="Miniature 9">
+<p> سمبا - الحلقة 4 </p>
+</div>
+
+ <!-- VIDÉO 1 -->
+<div class="video-card" id="video-9" onclick="playVideo('92MREqQwE7U')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/92MREqQwE7U/sddefault.jpg" alt="Miniature 9">
+<p> سمبا - الحلقة 3 </p>
+</div>       
+        
+<!-- VIDÉO 1 -->
+<div class="video-card" id="video-9" onclick="playVideo('RT3_oaNQX2k')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/RT3_oaNQX2k/sddefault.jpg" alt="Miniature 9">
+<p> سمبا - الحلقة 2 </p>
+</div>
+        
+<!-- VIDÉO 1 -->
+<div class="video-card" id="video-9" onclick="playVideo('YFJaEWa5JwM')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/YFJaEWa5JwM/hqdefault.jpg" alt="Miniature 9">
+<p> سمبا - الحلقة 1 </p>
+</div>
+
+<!-- VIDÉO 1 -->
+<div class="video-card" id="video-9" onclick="playVideo('7Hm8JTQkA08')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/7Hm8JTQkA08/maxresdefault.jpg" alt="Miniature 9">
+<p> شهد </p>
+</div>
+
+<!-- VIDÉO 1 -->
+<div class="video-card" id="video-9" onclick="playVideo('0lo3tX5rvJU')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/HBFj2pCSJ6M/maxresdefault.jpg" alt="Miniature 9">
+<p> قصة الطفل خالد وسر الفراشة العجيبة </p>
+</div>
+        
+
+        <!-- VIDÉO 1 -->
+<div class="video-card" id="video-1" onclick="playVideo('jEcS7xBIFQ4')">
+  <img class="video-thumb" src="https://i.ytimg.com/vi/jEcS7xBIFQ4/sddefault.jpg" alt="Miniature 1">
+  <p>كارتون سراج - الحلقة الأولى (حرف الهمزة)</p>
+</div>
+
+<!-- VIDÉO 2 -->
+<div class="video-card" id="video-2" onclick="playVideo('xS9pYcl8G14')">
+  <img class="video-thumb" src="https://i.ytimg.com/vi/Hbm65r3woo0/sddefault.jpg" alt="Miniature 2">
+  <p>كارتون سراج - الحلقة الثانية (حرف الباء)</p>
+</div>
+
+<!-- VIDÉO 3 -->
+<div class="video-card" id="video-3" onclick="playVideo('XwtJJCSP2jI')">
+  <img class="video-thumb" src="https://i.ytimg.com/vi/XwtJJCSP2jI/sddefault.jpg" alt="Miniature 3">
+  <p>كارتون سراج - الحلقة الثالثة (حرف التاء)</p>
+</div>
+
+<!-- VIDÉO 4 -->
+<div class="video-card" id="video-4" onclick="playVideo('EhgYSbxgSy0')">
+  <img class="video-thumb" src="https://i.ytimg.com/vi/EhgYSbxgSy0/hqdefault.jpg" alt="Miniature 4">
+  <p>كارتون سراج - الحلقة الرابعة (حرف الثاء)</p>
+</div>
+
+<!-- VIDÉO 5 -->
+<div class="video-card" id="video-5" onclick="playVideo('YdOMWab1E2g')">
+  <img class="video-thumb" src="https://i.ytimg.com/vi/YdOMWab1E2g/hqdefault.jpg" alt="Miniature 5">
+  <p>كارتون سراج - الحلقة الخامسة (حرف الجيم)</p>
+</div>
+
+<!-- VIDÉO 6 -->
+<div class="video-card" id="video-6" onclick="playVideo('yZ9_F1hMFqI')">
+  <img class="video-thumb" src="https://i.ytimg.com/vi/yZ9_F1hMFqI/sddefault.jpg" alt="Miniature 6">
+  <p>كارتون سراج - الحلقة السادسة (حرف الحاء)</p>
+</div>
+
+<!-- VIDÉO 7 -->
+<div class="video-card" id="video-7" onclick="playVideo('XQgpb8Q6Qh0')">
+  <img class="video-thumb" src="https://i.ytimg.com/vi/XQgpb8Q6Qh0/mqdefault.jpg" alt="Miniature 7">
+  <p>كارتون سراج - الحلقة السابعة (حرف الخاء)</p>
+</div>
+
+<!-- VIDÉO 8 -->
+<div class="video-card" id="video-8" onclick="playVideo('W0heFKsvp-g')">
+  <img class="video-thumb" src="https://i.ytimg.com/vi/W0heFKsvp-g/sddefault.jpg" alt="Miniature 8">
+  <p>كارتون سراج - الحلقة الثامنة (حرف الدال)</p>
+</div>
+
+<!-- VIDÉO 9 -->
+<div class="video-card" id="video-9" onclick="playVideo('WtdiENxmxPM')">
+  <img class="video-thumb" src="https://i.ytimg.com/vi/WtdiENxmxPM/hqdefault.jpg" alt="Miniature 9">
+  <p>كارتون سراج - الحلقة التاسعة (حرف الذال)</p>
+</div>
+
+<!-- VIDÉO 10 -->
+<div class="video-card" id="video-10" onclick="playVideo('U5pjhJj5WTk')">
+  <img class="video-thumb" src="https://i.ytimg.com/vi/U5pjhJj5WTk/hqdefault.jpg" alt="Miniature 10">
+  <p>كارتون سراج - الحلقة العاشرة (حرف الراء)</p>
+</div>
+
+<!-- VIDÉO 11 -->
+<div class="video-card" id="video-11" onclick="playVideo('xVAaqwaBPxQ')">
+  <img class="video-thumb" src="https://i.ytimg.com/vi/xVAaqwaBPxQ/mqdefault.jpg" alt="Miniature 11">
+  <p>كارتون سراج - الحلقة الحادية عشر (حرف الزاي)</p>
+</div>
+
+<!-- VIDÉO 12 -->
+<div class="video-card" id="video-12" onclick="playVideo('TkIuo9eA6fw')">
+  <img class="video-thumb" src="https://i.ytimg.com/vi/TkIuo9eA6fw/sddefault.jpg" alt="Miniature 12">
+  <p>كارتون سراج - الحلقة الثانية عشر (حرف السين)</p>
+</div>
+
+<!-- VIDÉO 13 -->
+<div class="video-card" id="video-13" onclick="playVideo('ZPYoyNiH0nI')">
+  <img class="video-thumb" src="https://i.ytimg.com/vi/ZPYoyNiH0nI/mqdefault.jpg" alt="Miniature 13">
+  <p>كارتون سراج - الحلقة الثالثة عشر (حرف الشين)</p>
+</div>
+
+<!-- VIDÉO 14 -->
+<div class="video-card" id="video-14" onclick="playVideo('udbsfwEfUrc')">
+  <img class="video-thumb" src="https://i.ytimg.com/vi/udbsfwEfUrc/hqdefault.jpg" alt="Miniature 14">
+  <p>كارتون سراج - الحلقة الرابعة عشر (حرف الصاد)</p>
+</div>
+
+<!-- VIDÉO 15 -->
+<div class="video-card" id="video-15" onclick="playVideo('u7FRf60GWk4')">
+  <img class="video-thumb" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSdnndfib9HGc1La764XBpTMSoVmRxhRfIYwri30YqJCWLNc_YQj6OGGsY7&s=10" alt="Miniature 15">
+  <p>كارتون سراج - الحلقة الخامسة عشر (حرف الضاد)</p>
+</div>
+
+<!-- VIDÉO 16 -->
+<div class="video-card" id="video-16" onclick="playVideo('LCq4wDMsV4E')">
+  <img class="video-thumb" src="https://i.ytimg.com/vi/LCq4wDMsV4E/mqdefault.jpg" alt="Miniature 16">
+  <p>كارتون سراج - الحلقة السادسة عشر (حرف الطاء)</p>
+</div>
+
+<!-- VIDÉO 17 -->
+<div class="video-card" id="video-17" onclick="playVideo('K0WfHUHprv0')">
+  <img class="video-thumb" src="https://i.ytimg.com/vi/K0WfHUHprv0/maxresdefault.jpg" alt="Miniature 17">
+  <p>كارتون سراج - الحلقة السابعة عشر (حرف الظاء)</p>
+</div>
+
+<!-- VIDÉO 18 -->
+<div class="video-card" id="video-18" onclick="playVideo('XaVVHOv04Pk')">
+  <img class="video-thumb" src="https://i.ytimg.com/vi/XaVVHOv04Pk/maxresdefault.jpg" alt="Miniature 18">
+  <p>كارتون سراج - الحلقة الثامنة عشر (حرف العين)</p>
+</div>
+
+<!-- VIDÉO 19 -->
+<div class="video-card" id="video-19" onclick="playVideo('SK5gTkOP2go')">
+  <img class="video-thumb" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRJnZD0hSIuFaxyOjkFpiKkXipAcYLpYnyUcuXovu21jHdt_kR9MYrsvqAZ&s=10" alt="Miniature 19">
+  <p>كارتون سراج - الحلقة التاسعة عشر (حرف الغين)</p>
+</div>
+
+<!-- VIDÉO 20 -->
+<div class="video-card" id="video-20" onclick="playVideo('QoXv5edMEjE')">
+  <img class="video-thumb" src="https://i.ytimg.com/vi/QoXv5edMEjE/hqdefault.jpg" alt="Miniature 20">
+  <p>كارتون سراج - الحلقة العشرون (حرف الفاء)</p>
+</div>
+
+        <!-- VIDÉO 21 -->
+<div class="video-card" id="video-21" onclick="playVideo('NPnzOtdniEY')">
+  <img class="video-thumb" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQurz8G68VcJ8rGN1XJepaamSJCpHzM8Lg3ohtDTfrnDErdtapVSUAJm5g&s=10" alt="Miniature 21">
+  <p>كارتون سراج - الحلقة الحادية والعشرون (حرف القاف)</p>
+</div>
+
+<!-- VIDÉO 22 -->
+<div class="video-card" id="video-22" onclick="playVideo('y0iBKXuyaUA')">
+  <img class="video-thumb" src="https://i.ytimg.com/vi/y0iBKXuyaUA/maxresdefault.jpg" alt="Miniature 22">
+  <p>كارتون سراج - الحلقة الثانية والعشرون (حرف الكاف)</p>
+</div>
+
+<!-- VIDÉO 23 -->
+<div class="video-card" id="video-23" onclick="playVideo('IvCfmQDUNjc')">
+  <img class="video-thumb" src="https://i.ytimg.com/vi/IvCfmQDUNjc/sddefault.jpg" alt="Miniature 23">
+  <p>كارتون سراج - الحلقة الثالثة والعشرون (حرف اللام)</p>
+</div>
+
+<!-- VIDÉO 24 -->
+<div class="video-card" id="video-24" onclick="playVideo('5bhccy4z_DI')">
+  <img class="video-thumb" src="https://i.ytimg.com/vi/5bhccy4z_DI/hqdefault.jpg" alt="Miniature 24">
+  <p>كارتون سراج - الحلقة الرابعة والعشرون (حرف الميم)</p>
+</div>
+
+<!-- VIDÉO 25 -->
+<div class="video-card" id="video-25" onclick="playVideo('89N_0z4xL8w')">
+  <img class="video-thumb" src="https://i.ytimg.com/vi/L2wFa0c_Fv0/maxresdefault.jpg" alt="Miniature 25">
+  <p>كارتون سراج - الحلقة الخامسة والعشرون (حرف النون)</p>
+</div>
+
+<!-- VIDÉO 26 -->
+<div class="video-card" id="video-26" onclick="playVideo('uS8_X9vM2k0')">
+  <img class="video-thumb" src="https://i.ytimg.com/vi/PDR3h2XYVFs/maxresdefault.jpg" alt="Miniature 26">
+  <p>كارتون سراج - الحلقة السادسة والعشرون (حرف الهاء)</p>
+</div>
+
+<!-- VIDÉO 27 -->
+<div class="video-card" id="video-27" onclick="playVideo('FmoCRgOdzXA')">
+  <img class="video-thumb" src="https://i.ytimg.com/vi/FmoCRgOdzXA/maxresdefault.jpg" alt="Miniature 27">
+  <p>كارتون سراج - الحلقة السابعة والعشرون (حرف الواو)</p>
+</div>
+
+<!-- VIDÉO 28 -->
+<div class="video-card" id="video-28" onclick="playVideo('nwtrbesRXhE')">
+  <img class="video-thumb" src="https://i.ytimg.com/vi/nwtrbesRXhE/hqdefault.jpg" alt="Miniature 28">
+  <p>كارتون سراج - الحلقة الثامنة والعشرون والأخيرة (حرف الياء)</p>
+</div>
+        
+        <!-- VIDÉO 2 -->
+        <div class="video-card" id="video-2" onclick="playVideo('Se4cpBJOPhQ')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/Se4cpBJOPhQ/maxresdefault.jpg" alt="Miniature 2">
+        <p> حيوانات المزرعة </p>
         </div>
 
-        <!-- PLAYLIST PERSONNALISÉE (liste de vidéos choisies) -->
-        <div class="video-card" onclick="openCustomPlaylist(['Tk5OHXsUZvc', 'niScxEoFrbY'], 'قصص الأنبياء - مختارات')">
-            <img class="video-thumb" src="https://ytimg.com" alt="Test Playlist">
-            <p>📂 قصص الأنبياء (مختارات)</p>
+        <!-- VIDÉO 3 -->
+        <div class="video-card" id="video-3" onclick="playVideo('lPX0duH4GTg')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/lPX0duH4GTg/maxresdefault.jpg" alt="Miniature 3">
+        <p> أغنية الخضروات ومجموعة أغاني أطفال </p>
         </div>
 
-        <!-- VIDÉO UNIQUE 1 -->
-        <div class="video-card" onclick="launchVideo('Tk5OHXsUZvc', '')">
-            <img class="video-thumb" src="https://ytimg.com" alt="Miniature 4">
-            <p>قصص الأنبياء (4) || الشيخ نبيل العوضي</p>
+        <!-- VIDÉO 4 -->
+        <div class="video-card" id="video-4" onclick="playVideo('-6rLu1cFg5o')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/-6rLu1cFg5o/maxresdefault.jpg" alt="Miniature 4">
+        <p> في منزل أنثى السنجاب ومجموعة اغاني الاطفال </p>
         </div>
 
-        <!-- VIDÉO UNIQUE 2 -->
-        <div class="video-card" onclick="launchVideo('niScxEoFrbY', '')">
-            <img class="video-thumb" src="https://ytimg.com" alt="Miniature 5">
-            <p>قصص الأنبياء (5) الشيخ نبيل العوضي</p>
+        <!-- VIDÉO 5 -->
+        <div class="video-card" id="video-5" onclick="playVideo('IGfkUdIHCZk')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/IGfkUdIHCZk/maxresdefault.jpg" alt="Miniature 5">
+        <p> أغنية مما تخاف يا سنجوب </p>
         </div>
 
+        <!-- VIDÉO 6 -->
+        <div class="video-card" id="video-6" onclick="playVideo('H_MyPalMdu0')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/H_MyPalMdu0/maxresdefault.jpg" alt="Miniature 6">
+        <p> مجموعة من أجمل اغاني ثعلوب للأطفال </p>
+        </div>
+
+        <!-- VIDÉO 7 -->
+<div class="video-card" id="video-7" onclick="playVideo('-oKjZlrsJlQ')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/-oKjZlrsJlQ/maxresdefault.jpg" alt="Miniature 7">
+<p> ساعة كاملة من أجمل أغاني قناة أسرتنا للأطفال </p>
+</div>
+
+<!-- VIDÉO 8 -->
+<div class="video-card" id="video-8" onclick="playVideo('gZu2WffYBmo')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/gZu2WffYBmo/maxresdefault.jpg" alt="Miniature 8">
+<p> مجموعة من أفضل أغاني قناة أسرتنا التعليمية والمسلية للأطفال </p>
+</div>
+
+<!-- VIDÉO 9 -->
+<div class="video-card" id="video-9" onclick="playVideo('ps4cMP_rcpo')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/ps4cMP_rcpo/maxresdefault.jpg" alt="Miniature 9">
+<p> ثعلوب والفواكه </p>
+</div>
+
+<!-- VIDÉO 10 -->
+<div class="video-card" id="video-10" onclick="playVideo('70Id7jjEWTk')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/70Id7jjEWTk/maxresdefault.jpg" alt="Miniature 10">
+<p> أغنية وي وي ثعلوب والشرطة </p>
+</div>
+
+<!-- VIDÉO 11 -->
+<div class="video-card" id="video-11" onclick="playVideo('-584c_rgpmk')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/NFGMPO9Wt_0/maxresdefault.jpg" alt="Miniature 11">
+<p> أغنية غزل البنات يم يم - لا تفتح الباب للغرباء </p>
+</div>
+
+<!-- VIDÉO 12 -->
+<div class="video-card" id="video-12" onclick="playVideo('WRSQSZWnvk8')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/WRSQSZWnvk8/maxresdefault.jpg" alt="Miniature 12">
+<p> أغنية توت توت 2 ومجموعة اغاني الاطفال </p>
+</div>
+
+<!-- VIDÉO 13 -->
+<div class="video-card" id="video-13" onclick="playVideo('8xCmyBuBSV4')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/8xCmyBuBSV4/maxresdefault.jpg" alt="Miniature 13">
+<p> في حديقة أم السنجاب | أجمل أغاني ثعلوب للأطفال </p>
+</div>
+
+<!-- VIDÉO 14 -->
+<div class="video-card" id="video-14" onclick="playVideo('E8Pp4Lt-JkE')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/E8Pp4Lt-JkE/maxresdefault.jpg" alt="Miniature 14">
+<p> أجمل أغاني الأطفال باللغة العربية الفصحى </p>
+</div>
+
+
+<!-- VIDÉO 18 -->
+<div class="video-card" id="video-18" onclick="playVideo('h1sXuODG5_w')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/h1sXuODG5_w/maxresdefault.jpg" alt="Miniature 18">
+<p> أغنية الذئب والعنزات السبع - حكايات وقصص للأطفال </p>
+</div>
+
+<!-- VIDÉO 19 -->
+<div class="video-card" id="video-19" onclick="playVideo('DKXcHvrDReE')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/DKXcHvrDReE/maxresdefault.jpg" alt="Miniature 19">
+<p> أجمل أغاني وقصص الحيوانات للأطفال | يا بقراتي والأرنب والسلحفاة </p>
+</div>
+
+
+<!-- VIDÉO 21 -->
+<div class="video-card" id="video-21" onclick="playVideo('VZeAbUkrz0Q')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/VZeAbUkrz0Q/maxresdefault.jpg" alt="Miniature 21">
+<p> قصة الأرنب المدلل - مغامرات وقصص تعزّز الأخلاق </p>
+</div>
+
+<!-- VIDÉO 24 -->
+<div class="video-card" id="video-24" onclick="playVideo('05PG96VX-2o')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/05PG96VX-2o/maxresdefault.jpg" alt="Miniature 24">
+<p>  النظافة من الإيمان  </p>
+</div>
+        
+<!-- VIDÉO 27 -->
+<div class="video-card" id="video-27" onclick="playVideo('m5yPDHuRXVk')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/m5yPDHuRXVk/maxresdefault.jpg" alt="Miniature 27">
+<p> قصة ماجد الكذاب - حكاية تعليمية عن عواقب الكذب </p>
+</div>
+
+<!-- VIDÉO 28 -->
+<div class="video-card" id="video-28" onclick="playVideo('wt-XOyMD_fs')">
+<img class="video-thumb" src="https://i.ytimg.com/vi/wt-XOyMD_fs/maxresdefault.jpg" alt="Miniature 28">
+<p> قصة الغيبة في الإسلام - كرتون هادف يوضح الأخلاق والتعامل الصحيح </p>
+</div>
+        
+        
+        <!-- VIDÉO 1 -->
+        <div class="video-card" id="video-1" onclick="playVideo('WtlhmUD46NE')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/WtlhmUD46NE/mqdefault.jpg" alt="Miniature 1">
+        <p> مسلمون </p>
+        </div>
+
+        <!-- VIDÉO 1 -->
+        <div class="video-card" id="video-1" onclick="playVideo('A6HYWy1i5Y0')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/A6HYWy1i5Y0/mqdefault.jpg" alt="Miniature 1">
+        <p> هيا إلى الصلاة </p>
+        </div>
+
+        <!-- VIDÉO 1 -->
+        <div class="video-card" id="video-1" onclick="playVideo('-Tx-G1poUT8')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/-Tx-G1poUT8/sddefault.jpg" alt="Miniature 1">
+        <p> من خلق الله؟ | سلسلة الطفل المسلم </p>
+        </div>
+
+        <!-- VIDÉO 1 -->
+        <div class="video-card" id="video-1" onclick="playVideo('UmO-Cg2D1qY')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/UmO-Cg2D1qY/maxresdefault.jpg" alt="Miniature 1">
+        <p> قصة عن حديث الإحسان </p>
+        </div>
+
+        <!-- VIDÉO 1 -->
+        <div class="video-card" id="video-1" onclick="playVideo('WNiNjqQ_fho')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/WNiNjqQ_fho/maxresdefault.jpg" alt="Miniature 1">
+        <p> سبق عليه الكتاب </p>
+        </div>
+
+        <!-- VIDÉO 1 -->
+        <div class="video-card" id="video-1" onclick="playVideo('BGnK7nQ96z0')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/BGnK7nQ96z0/maxresdefault.jpg" alt="Miniature 1">
+        <p> قصة عن حديث لا تحاسدوا  </p>
+        </div>
+
+        <!-- VIDÉO 1 -->
+        <div class="video-card" id="video-1" onclick="playVideo('6zMlPmGhO_A')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/6zMlPmGhO_A/maxresdefault.jpg" alt="Miniature 1">
+        <p> الهروب المذهل للسنافر! </p>
+        </div>
+
+        <!-- VIDÉO 1 -->
+        <div class="video-card" id="video-1" onclick="playVideo('hKidKbV5hiY')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/hKidKbV5hiY/maxresdefault.jpg" alt="Miniature 1">
+        <p> حديقة سنفورة </p>
+        </div>
+
+        <!-- VIDÉO 1 -->
+        <div class="video-card" id="video-1" onclick="playVideo('qoblZzFukaY')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/qoblZzFukaY/maxresdefault.jpg" alt="Miniature 1">
+        <p> البحث عن أوراق سارسابيلا!  </p>
+        </div>
+        
+        
+         <!-- VIDÉO 1 -->
+        <div class="video-card" id="video-1" onclick="playVideo('5R5-jrxBtaA')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/5R5-jrxBtaA/maxresdefault.jpg" alt="Miniature 1">
+        <p> 👉 Gratitude 🙏🏼 | The MiniMuslims</p>
+        </div>
+
+         <!-- VIDÉO 1 -->
+        <div class="video-card" id="video-1" onclick="playVideo('FsWz_epuTW8')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/FsWz_epuTW8/maxresdefault.jpg" alt="Miniature 1">
+        <p>Five Pillars of Islam song for kids</p>
+        </div>
+
+         <!-- VIDÉO 1 -->
+        <div class="video-card" id="video-1" onclick="playVideo('B-1Fssi9wWo')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/B-1Fssi9wWo/hq720.jpg?sqp=-oaymwE7CK4FEIIDSFryq4qpAy0IARUAAAAAGAElAADIQj0AgKJD8AEB-AH-CYAC0AWKAgwIABABGGMgZSg_MA8=&rs=AOn4CLCrBuMEHsWdY_n_EbVPC90i7FVMvw" alt="Miniature 1">
+        <p>Safiya and the Little Bird! </p>
+        </div>
+
+        
+        <!-- VIDÉO 1 -->
+        <div class="video-card" id="video-1" onclick="playVideo('C_WPpBX5MNQ')">
+        <img class="video-thumb" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRtZseBr1Qkf7_iSmU5NOOVrkxQi9nd-P5QDw1S98t5g&s=10" alt="Miniature 1">
+        <p>السنفور الأرجواني! • حلقات ريمستر</p>
+        </div>
+
+        <!-- VIDÉO 2 -->
+        <div class="video-card" id="video-2" onclick="playVideo('0o_kAeM_ytw')">
+        <img class="video-thumb" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTUVCZ4W0hIpAie1MAWVNolTRJ5U92NgbDrXvZuYY9KDg&s=10" alt="Miniature 2">
+        <p>ليلة سيئة الحظ! • الحلقة الكاملة</p>
+        </div>
+
+        <!-- VIDÉO 3 -->
+        <div class="video-card" id="video-3" onclick="playVideo('7WEj2BnUXbs')">
+        <img class="video-thumb" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ22tVpWALPPYxhBAnymJTU9zV9Z4Y_jQXwiOUqYcSHaQ&s=10" alt="Miniature 3">
+        <p>القبعات إلى السنفور • السنافر</p>
+        </div>
+
+        <!-- VIDÉO 4 -->
+        <div class="video-card" id="video-4" onclick="playVideo('HkmX2qelBMQ')">
+        <img class="video-thumb" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTckFbEicL6hkhdNBl_Vw-fNCGgS2huihkRrz7Gn91-TQ&s=10" alt="Miniature 4">
+        <p>الساحرة الصغيرة! • الحلقة الكاملة</p>
+        </div>
+
+        <!-- VIDÉO 5 -->
+        <div class="video-card" id="video-5" onclick="playVideo('5OsIUu8we3U')">
+        <img class="video-thumb" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTXs0R4zVXujb4vtJFJW-xwbDVsQZghFEhZCN6JJkoIdA&s" alt="Miniature 5">
+        <p>مغامرات روبن سنفور 🏹 | مجموعة حلقات بالعربي</p>
+        </div>
+
+<!-- VIDÉO 1 -->
+<div class="video-card" id="video-1" onclick="playVideo('pB7uZzu2dLI')">
+    <img class="video-thumb" src="https://i.ytimg.com/vi/pB7uZzu2dLI/maxresdefault.jpg" alt="Miniature 1">
+    <p>قصة سيدنا آدم عليه السلام - الجزء الأول</p>
+</div>
+
+<!-- VIDÉO 2 -->
+    <div class="video-card" id="video-2" onclick="playVideo('uQsZHmCTGz0')">
+    <img class="video-thumb" src="https://i.ytimg.com/vi/uQsZHmCTGz0/maxresdefault.jpg" alt="Miniature 2">
+    <p>قصص الأنبياء (2) || الشيخ نبيل العوضي</p>
+</div>
+
+<!-- VIDÉO 3 -->
+<div class="video-card" id="video-3" onclick="playVideo('kCVDs26BGRE')">
+    <img class="video-thumb" src="https://i.ytimg.com/vi/kCVDs26BGRE/maxresdefault.jpg" alt="Miniature 3">
+    <p>قصص الأنبياء (3)|| الشيخ نبيل العوضي</p>
+</div>
+
+<!-- VIDÉO 4 -->
+<div class="video-card" id="video-4" onclick="playVideo('Tk5OHXsUZvc')">
+    <img class="video-thumb" src="https://i.ytimg.com/vi/Tk5OHXsUZvc/maxresdefault.jpg" alt="Miniature 4">
+    <p>قصص الأنبياء (4) || الشيخ نبيل العوضي</p>
+</div>
+
+<!-- VIDÉO 5 -->
+<div class="video-card" id="video-5" onclick="playVideo('niScxEoFrbY')">
+    <img class="video-thumb" src="https://i.ytimg.com/vi/niScxEoFrbY/maxresdefault.jpg" alt="Miniature 5">
+    <p>قصص الأنبياء (5) الشيخ نبيل العوضي</p>
+</div>
+        
+        <!-- VIDÉO 1 -->
+        <div class="video-card focused" id="video-0" onclick="playVideo('IbOmFVJVVSY')">
+            <!-- Lien d'image hébergé publiquement (Ne sera pas bloqué par le navigateur) -->
+            <img class="video-thumb" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR270VT0tQr3T_XGITYKoUkEUGYvuLU9F6oZG8sQZEnHA&s=10" alt="Miniature 1">
+            <p>Comptines pour apprendre - Titounis</p>
+        </div>
+
+        <!-- VIDÉO 2 -->
+        <div class="video-card" id="video-1" onclick="playVideo('J_O424Z8vQs')">
+            <img class="video-thumb" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQVtGCikYrpSK37LBqfuJASh5e-Od6IASm4umsCsuPzUw&s=10" alt="Miniature 2">
+            <p>Apprendre Les couleurs - Les Titounis</p>
+        </div>
+
+        <!-- VIDÉO 3 -->
+        <div class="video-card" id="video-2" onclick="playVideo('KOYONV1GjrI')">
+            <img class="video-thumb" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRlCo8l3tnRqeXM6dtvvYy7MEUA35-z37bzJWIpBdwGgw&s=10" alt="Miniature 3">
+            <p>Apprendre les fruits en français</p>
+        </div>
+
+        <!-- VIDÉO 4 -->
+        <div class="video-card" id="video-2" onclick="playVideo('6rSYst-n05M')">
+            <img class="video-thumb" src="https://i.ytimg.com/vi/6rSYst-n05M/maxresdefault.jpg" alt="Miniature 4">
+            <p>Apprendre les animaux et leurs cris</p>
+        </div>
+
+        <!-- VIDÉO 5 -->
+        <div class="video-card" id="video-2" onclick="playVideo('zqPs8uKpsRQ')">
+            <img class="video-thumb" src="https://i.ytimg.com/vi/zqPs8uKpsRQ/maxresdefault.jpg" alt="Miniature 5">
+            <p>Apprendre a compter</p>
+        </div>
+
+        <!-- VIDÉO 6 -->
+        <div class="video-card" id="video-2" onclick="playVideo('nP8Amij9VaQ')">
+            <img class="video-thumb" src="https://i.ytimg.com/vi/nP8Amij9VaQ/sddefault.jpg" alt="Miniature 6">
+            <p>Apprendre les formes</p>
+        </div>
+
+        <!-- VIDÉO 7 -->
+        <div class="video-card" id="video-2" onclick="playVideo('2LG1nqWeKJ4')">
+            <img class="video-thumb" src="https://i.ytimg.com/vi/2LG1nqWeKJ4/maxresdefault.jpg" alt="Miniature 7">
+            <p>Atfal wa Mawahib</p>
+        </div>
+
+        <!-- VIDÉO 8 -->
+        <div class="video-card" id="video-2" onclick="playVideo('https://www.tiktok.com/@muftimenkofficial/video/7697706279942245640')">
+            <img class="video-thumb" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQfP4riAAXzQT0ejGOhP_AIJmmA50iQxzG0eoV02_kaCYiQhG3XWVoIHx6h&s=10" alt="Miniature 8">
+            <p>The world is building flying cars</p>
+        </div>
+
+        <!-- VIDÉO 9 -->
+        <div class="video-card" id="video-2" onclick="playVideo('myd0c6McEno')">
+            <img class="video-thumb" src="https://i.ytimg.com/vi/myd0c6McEno/oar2.jpg?sqp=-oaymwEYCJUDENAFSFqQAgHyq4qpAwcIARUAAIhC&rs=AOn4CLDwAyGLOWAsVPdh5_erQzH2uPTn4g" alt="Miniature 9">
+            <p>Cars fly!</p>
+        </div>
+
+         <!-- VIDÉO 10 -->
+        <div class="video-card" id="video-2" onclick="playVideo('SnSJkEktrso')">
+            <img class="video-thumb" src="https://i.ytimg.com/vi/SnSJkEktrso/hq720.jpg?sqp=-oaymwEYCJUDENAFSFryq4qpAwoIARUAAIhC0AEB&rs=AOn4CLB_LsMlfURs2GX2bdHjS7Lw6tUyFg" alt="Miniature 10">
+            <p>Real Friends!</p>
+        </div>
+
+         <!-- VIDÉO X -->
+        <div class="video-card" id="video-2" onclick="playVideo('f5K9cUqalmA')">
+            <img class="video-thumb" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS8NAEcfuclqi0CxEmv0pRHsrKBecxN-C7ZU5_bXtPBeuVWfr-LjQpMh6Pl&s=10" alt="Miniature X">
+            <p>“Five more minutes…”</p>
+        </div>
+
+    
+        <!-- ========================================== -->
+    <!--  CHAÎNE 1 : عمر وهنا (Omar & Hana Arabic)  -->
+    <!-- ========================================== -->
+    
+    <!-- VIDÉO 10 -->
+    <div class="video-card" id="video-10" onclick="playVideo('fLj9dxlu-oY')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/fLj9dxlu-oY/maxresdefault.jpg" alt="Animation Islamique">
+        <p>عمر وهنا - الكاراتيه للأطفال بداية الطريق ممتع لتعليم الصغار</p>
     </div>
 
-    <!-- MENU DES ÉPISODES DE LA PLAYLIST -->
-    <div id="playlist-overlay">
-        <h2 id="playlist-title"></h2>
-        <div id="episode-buttons"></div>
+    <!-- VIDÉO 11 -->
+    <div class="video-card" id="video-11" onclick="playVideo('rgvqiGMQe0k')">
+        <img class="video-thumb" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMH2rhr3sRerfqY2Gp7ntd3N72KNDpkV5K6Z0rA1GL5Q&s=10" alt="Dessin Animé Frères">
+        <p>عمر وهنا - مجموعة حلقات و أناشيد عمر و هنا العربية كاملة</p>
+    </div>
+
+    <!-- VIDÉO 12 -->
+    <div class="video-card" id="video-12" onclick="playVideo('o6p_ogEz8mM')">
+        <img class="video-thumb" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmhrbnFVTNco0lmM90TqMCZ4PPOZeFN_LXhphMYlnsvQ&s=10" alt="Famille Musulmane">
+        <p>عمر وهنا - أنشودة التربية الدينية الإسلامية للأطفال الصغار</p>
+    </div>
+
+    <!-- VIDÉO 13 -->
+    <div class="video-card" id="video-13" onclick="playVideo('HEYhc5voZxY')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/HEYhc5voZxY/maxresdefault.jpg" alt="Enfants Joyeux">
+        <p>عمر وهنا - وقت النزهة</p>
+    </div>
+
+    <!-- VIDÉO 14 -->
+    <div class="video-card" id="video-14" onclick="playVideo('HIFc-VjzHbI')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/HIFc-VjzHbI/maxresdefault.jpg" alt="Couleurs Lumineuses">
+        <p>عمر وهنا - أنشودة الحمد لله والشكر لله رسوم متحركة</p>
+    </div>
+
+    <!-- VIDÉO 15 -->
+    <div class="video-card" id="video-15" onclick="playVideo('hs-1o10P4ck')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/hs-1o10P4ck/maxresdefault.jpg" alt="Nature Dessin">
+        <p>عمر وهنا - أنشودة بسم الله توكلنا على الله للأطفال</p>
+    </div>
+
+    <!-- VIDÉO 16 -->
+    <div class="video-card" id="video-16" onclick="playVideo('5-clsCqFAns')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/5-clsCqFAns/maxresdefault.jpg" alt="Prière Enfants">
+        <p>عمر وهنا - Wash your hands</p>
+    </div>
+
+    <!-- VIDÉO 17 -->
+    <div class="video-card" id="video-17" onclick="playVideo('jQUpnVksmys')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/jQUpnVksmys/maxresdefault.jpg" alt="Repas Partagé">
+        <p>عمر وهنا - آداب الطعام والشراب للأطفال الصغار</p>
+    </div>
+
+    <!-- VIDÉO 18 -->
+    <div class="video-card" id="video-18" onclick="playVideo('lLrMWZYdKFc')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/lLrMWZYdKFc/maxresdefault.jpg" alt="Salutations">
+        <p>عمر وهنا - أنشودة السلام عليكم وإفشاء السلام كرتون</p>
+    </div>
+
+    <!-- VIDÉO 19 -->
+    <div class="video-card" id="video-19" onclick="playVideo('lhtD-vrs7Zs')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/lhtD-vrs7Zs/maxresdefault.jpg" alt="Entraide Amis">
+        <p>عمر وهنا - قصة مساعدة الآخرين والتعاون والعمل الصالح</p>
+    </div>
+
+    <!-- VIDÉO 20 -->
+    <div class="video-card" id="video-20" onclick="playVideo('3N0dmHVTc48')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/3N0dmHVTc48/maxresdefault.jpg" alt="Alphabet Arabe">
+        <p>عمر وهنا - أنشودة الحروف العربية الهجائية الرائعة للأطفال</p>
+    </div>
+
+    <!-- VIDÉO 21 -->
+    <div class="video-card" id="video-21" onclick="playVideo('l4UTlqRz_kM')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/l4UTlqRz_kM/maxresdefault.jpg" alt="Éducation Valeurs">
+        <p>عمر وهنا - حلقة خاصة عن الصدقة</p>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!--  CHAÎNE 2 : تعلم مع زكريا (Learn with Zakaria) -->
+    <!-- ========================================== -->
+    
+    <!-- VIDÉO 22 -->
+    <div class="video-card" id="video-22" onclick="playVideo('uQduiqkCKz0')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/uQduiqkCKz0/maxresdefault.jpg" alt="Apprentissage Écran">
+        <p>تعلم مع زكريا - فيديو تعليمي وتثقيفي ممتع ومضحك للأطفال</p>
+    </div>
+
+    <!-- VIDÉO 23 -->
+    <div class="video-card" id="video-23" onclick="playVideo('EZI-l6p_B5E')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/jYoSkcOiqf4/maxresdefault.jpg" alt="Chiffres Couleurs">
+        <p>تعلم مع زكريا - برنامج الحروف والأرقام الفريد للآباء والمعلمين</p>
+    </div>
+
+    <!-- VIDÉO 24 -->
+    <div class="video-card" id="video-24" onclick="playVideo('xHn-zrQ_rA8')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/xHn-zrQ_rA8/maxresdefault.jpg" alt="Sports Icônes">
+        <p>تعلم مع زكريا - لعبة بطاقات الذاكرة (الحلقة 7) الرياضات للأطفال</p>
+    </div>
+
+    <!-- VIDÉO 25 -->
+    <div class="video-card" id="video-25" onclick="playVideo('itFDZmIZ6pg')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/itFDZmIZ6pg/maxresdefault.jpg" alt="Animaux Jungle">
+        <p>تعلم مع زكريا - تعليم الحروف العربية والأسماء مع زيكو والحيوانات</p>
+    </div>
+
+    <!-- VIDÉO 26 -->
+    <div class="video-card" id="video-26" onclick="playVideo('X5e26QxffEA')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/X5e26QxffEA/maxresdefault.jpg" alt="Formes Géométriques">
+        <p>تعلم مع زكريا - تعليم الألوان والأشكال الهندسية الأساسية باللغة العربية</p>
+    </div>
+
+    <!-- VIDÉO 27 -->
+    <div class="video-card" id="video-27" onclick="playVideo('0xYTcZvVCuI')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/0xYTcZvVCuI/maxresdefault.jpg" alt="Fonds Étoiles">
+        <p>تعلم مع زكريا - أسماء الحيوانات وأصواتها بطريقة تفاعلية مميزة</p>
+    </div>
+
+    <!-- VIDÉO 28 -->
+    <div class="video-card" id="video-28" onclick="playVideo('uCYv55twbhE')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/yHYI7apORwY/maxresdefault.jpg" alt="Abstrait Coloré">
+        <p>تعلم مع زكريا - أنشودة الأرقام من 1 إلى 10 لتعليم العد السريع</p>
+    </div>
+
+    <!-- VIDÉO 29 -->
+    <div class="video-card" id="video-29" onclick="playVideo('Xw0nyGO3EKQ')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/Xw0nyGO3EKQ/maxresdefault.jpg">
+        <p>تعلم مع زكريا - أسماء الفواكه والخضروات وفوائدها الصحية للأطفال</p>
+    </div>
+
+    <!-- VIDÉO 30 -->
+    <div class="video-card" id="video-30" onclick="playVideo('NZkzlr6Xkkk')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/NZkzlr6Xkkk/maxresdefault.jpg" alt="Calendrier Saisons">
+        <p>تعلم مع زكريا - أيام الأسبوع وفصول السنة كرتون تعليمي مشوق</p>
+    </div>
+
+    <!-- VIDÉO 31 -->
+    <div class="video-card" id="video-31" onclick="playVideo('EhiGR-lb17o')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/EhiGR-lb17o/maxresdefault.jpg" alt="Transports Camion">
+        <p>تعلم مع زكريا - وسائل النقل والمواصلات المختلفة برسوم كرتونية</p>
+    </div>
+
+    <!-- VIDÉO 32 -->
+    <div class="video-card" id="video-32" onclick="playVideo('KTRDQKTeXHk')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/o8bO5EFVfQs/sddefault.jpg" alt="Corps Humain">
+        <p>تعلم مع زكريا - أعضاء الجسم البشري ووظائفها للأطفال والناشئين</p>
+    </div>
+
+    <!-- VIDÉO 33 -->
+    <div class="video-card" id="video-33" onclick="playVideo('ibL5Q7Ovfhc')">
+        <img class="video-thumb" src="https://i.ytimg.com/vi/ibL5Q7Ovfhc/maxresdefault.jpg" alt="Métiers Équipes">
+        <p>تعلم مع زكريا - المهن والوظائف المختلفة للمجتمع بأسلوب رائع</p>
+    </div>
+
+    <div id="player-overlay">
+        <!-- CORRECTION : Remplacement de la politique de sécurité pour autoriser la validation YouTube -->
+        <iframe id="video-frame" allow="autoplay; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     </div>
 
     <script>
-        let launchMode = 'tv'; // 'tv' ou 'web'
-        let gridIndex = 0;
-        let epIndex = 0;
-        let viewState = 'grid';
+        let currentIndex = 0;
+        const totalVideos = 3;
+        let isPlaying = false;
 
-        function setMode(mode) {
-            launchMode = mode;
-            document.getElementById('btn-tv').classList.toggle('active', mode === 'tv');
-            document.getElementById('btn-web').classList.toggle('active', mode === 'web');
+        function playVideo(videoId) {
+            isPlaying = true;
+            // Appel standardisé et sécurisé
+            document.getElementById('video-frame').src = "https://www.youtube.com/embed/" + videoId + "?autoplay=1&controls=1&rel=0";
+            document.getElementById('player-overlay').style.display = 'block';
         }
 
-        // Construit et ouvre le lien réel vers YouTube
-        function launchVideo(videoId, playlistId, indexNum) {
-            let url = '';
-            if (launchMode === 'tv') {
-                // Interface spéciale Smart TV pilotable à la télécommande
-                url = `https://www.://youtube.com#/watch?v=${videoId}`;
-                if (playlistId) url += `&list=${playlistId}`;
-                if (indexNum) url += `&index=${indexNum}`;
-            } else {
-                // Lien standard (déclenche souvent l'app YouTube de la TV)
-                url = `https://youtube.com{videoId}`;
-                if (playlistId) url += `&list=${playlistId}`;
-                if (indexNum) url += `&index=${indexNum}`;
-            }
-            window.location.href = url;
+        function closeVideo() {
+            isPlaying = false;
+            document.getElementById('player-overlay').style.display = 'none';
+            document.getElementById('video-frame').src = ""; 
         }
 
-        // Ouvrir une playlist YouTube complète (nécessite l'ID de la 1ère vidéo + l'ID PL...)
-        function openYoutubePlaylist(firstVideoId, playlistId, totalEpisodes, title) {
-            viewState = 'playlist';
-            document.getElementById('playlist-title').innerText = title;
-            const container = document.getElementById('episode-buttons');
-            container.innerHTML = '';
-
-            addBackButton(container);
-
-            for (let i = 1; i <= totalEpisodes; i++) {
-                const btn = document.createElement('button');
-                btn.className = 'ep-btn' + (i === 1 ? ' focused' : '');
-                btn.innerText = `الحلقة ${i}`;
-                btn.onclick = function() {
-                    launchVideo(firstVideoId, playlistId, i);
-                };
-                container.appendChild(btn);
-            }
-
-            epIndex = 1;
-            document.getElementById('playlist-overlay').style.display = 'flex';
-        }
-
-        // Ouvrir une playlist manuelle
-        function openCustomPlaylist(videoIds, title) {
-            viewState = 'playlist';
-            document.getElementById('playlist-title').innerText = title;
-            const container = document.getElementById('episode-buttons');
-            container.innerHTML = '';
-
-            addBackButton(container);
-
-            videoIds.forEach((id, index) => {
-                const btn = document.createElement('button');
-                btn.className = 'ep-btn' + (index === 0 ? ' focused' : '');
-                btn.innerText = `الحلقة ${index + 1}`;
-                btn.onclick = function() {
-                    launchVideo(id, '', '');
-                };
-                container.appendChild(btn);
-            });
-
-            epIndex = 1;
-            document.getElementById('playlist-overlay').style.display = 'flex';
-        }
-
-        function addBackButton(container) {
-            const backBtn = document.createElement('button');
-            backBtn.className = 'ep-btn back-btn';
-            backBtn.innerText = '⬅ رجوع';
-            backBtn.onclick = closePlaylist;
-            container.appendChild(backBtn);
-        }
-
-        function closePlaylist() {
-            document.getElementById('playlist-overlay').style.display = 'none';
-            viewState = 'grid';
-        }
-
-        // Navigation télécommande TV
         document.addEventListener('keydown', function(e) {
-            const isBack = (e.keyCode === 10009 || e.keyCode === 461 || e.key === "Backspace" || e.keyCode === 27);
-
-            if (viewState === 'playlist') {
-                if (isBack) {
-                    closePlaylist();
+            if (isPlaying) {
+                if (e.keyCode === 10009 || e.key === "Backspace" || e.keyCode === 27) { 
+                    closeVideo();
                     e.preventDefault();
-                    return;
                 }
-                const btns = document.querySelectorAll('#episode-buttons .ep-btn');
-                if (!btns.length) return;
+                return;
+            }
 
-btns[epIndex].classList.remove('focused');
-if ((e.keyCode === 37 || e.keyCode === 38) && epIndex > 0) epIndex--;
-else if ((e.keyCode === 39 || e.keyCode === 40) && epIndex < btns.length - 1) epIndex++;
-else if (e.keyCode === 13) btns[epIndex].click();
-btns[epIndex].classList.add('focused');
-btns[epIndex].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-return;
-}
-const cards = document.querySelectorAll('.grid .video-card');
-if (!cards.length) return;
-cards[gridIndex].classList.remove('focused');
-if ((e.keyCode === 37 || e.keyCode === 38) && gridIndex > 0) gridIndex--;
-else if ((e.keyCode === 39 || e.keyCode === 40) && gridIndex < cards.length - 1) gridIndex++;
-else if (e.keyCode === 13) cards[gridIndex].click();
-cards[gridIndex].classList.add('focused');
-cards[gridIndex].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-});
+            document.getElementById("video-" + currentIndex).classList.remove('focused');
+
+            if (e.keyCode === 37) {
+                if (currentIndex > 0) currentIndex--;
+            } else if (e.keyCode === 39) {
+                if (currentIndex < totalVideos - 1) currentIndex++;
+            } else if (e.keyCode === 13) {
+                document.getElementById("video-" + currentIndex).click();
+            }
+
+            document.getElementById("video-" + currentIndex).classList.add('focused');
+        });
+    </script>
+</body>
+</html>
