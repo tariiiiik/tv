@@ -145,6 +145,13 @@
 
     <div class="grid">
 
+        <!-- PLAYLIST : indiquer la liste des IDs entre crochets -->
+<div class="video-card focused" onclick="openPlaylist(['eIammuVO3Vo', 'ID_EPISODE_2', 'ID_EPISODE_3', 'ID_EPISODE_4'], 'مطاردة الثعالب')">
+    <img class="video-thumb" src="https://i.ytimg.com/vi/eIammuVO3Vo/maxresdefault.jpg" alt="مطاردة الثعالب">
+    <p>📂 مطاردة الثعالب</p>
+</div>
+        
+
         <!-- PLAYLIST : indiquer ('ID_PLAYLIST', NOMBRE_D_EPISODES, 'TITRE') -->
         <div class="video-card focused" onclick="openPlaylist('PLGchhhaNoBRj2SWvbAjuY1dL8c38BpByM', 27, 'مطاردة الثعالب')">
             <img class="video-thumb" src="https://i.ytimg.com/vi/eIammuVO3Vo/maxresdefault.jpg" alt="مطاردة الثعالب">
@@ -198,8 +205,8 @@
             document.getElementById('player-overlay').style.display = 'block';
         }
 
-        // Ouvrir le menu de choix d'épisodes d'une playlist
-        function openPlaylist(playlistId, totalEpisodes, title) {
+        // Ouvrir le menu des épisodes (compatible 100% navigateur TV)
+        function openPlaylist(videoIds, title) {
             viewState = 'playlist';
             epIndex = 0;
             document.getElementById('playlist-title').innerText = title;
@@ -207,19 +214,23 @@
             const container = document.getElementById('episode-buttons');
             container.innerHTML = '';
 
-            for (let i = 1; i <= totalEpisodes; i++) {
+            videoIds.forEach((id, index) => {
                 const btn = document.createElement('button');
-                btn.className = 'ep-btn' + (i === 1 ? ' focused' : '');
-                btn.innerText = `الحلقة ${i}`;
+                btn.className = 'ep-btn' + (index === 0 ? ' focused' : '');
+                btn.innerText = `الحلقة ${index + 1}`;
                 btn.onclick = function() {
-                    epIndex = i - 1;
-                    playPlaylistEpisode(playlistId, i);
+                    epIndex = index;
+                    returnToPlaylist = true;
+                    viewState = 'playing';
+                    document.getElementById('video-frame').src = `https://youtube.com{id}?autoplay=1&controls=1&rel=0`;
+                    document.getElementById('player-overlay').style.display = 'block';
                 };
                 container.appendChild(btn);
-            }
+            });
 
             document.getElementById('playlist-overlay').style.display = 'flex';
         }
+
 
         // Lancer un épisode précis dans la playlist
         function playPlaylistEpisode(playlistId, episodeNumber) {
