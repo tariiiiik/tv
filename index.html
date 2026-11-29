@@ -84,7 +84,7 @@
             text-overflow: ellipsis;
         }
 
-        /* MENU DES ÉPISODES DE LA PLAYLIST */
+        /* MENU DES ÉPISODES */
         #playlist-modal {
             position: fixed;
             top: 0;
@@ -132,7 +132,7 @@
             transform: scale(1.06);
         }
 
-        /* LECTEUR NATIF SANS SUGGESTIONS */
+        /* LECTEUR SANS SUGGESTIONS */
         #player-overlay {
             position: fixed;
             top: 0;
@@ -142,16 +142,6 @@
             background: #000;
             display: none;
             z-index: 9999;
-        }
-        #player-status {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            font-size: 1.6rem;
-            color: #fff;
-            z-index: 10000;
-            display: none;
         }
         #player-controls {
             position: absolute;
@@ -174,10 +164,10 @@
         .player-btn:hover, .player-btn.focused {
             background: #e50914;
         }
-        video {
+        iframe {
             width: 100%;
             height: 100%;
-            background: #000;
+            border: none;
         }
     </style>
 </head>
@@ -187,16 +177,17 @@
     
     <div class="grid" id="main-grid">
 
-        <!-- PLAYLIST COMPLÈTE (Un seul ID de playlist) -->
+        <!-- 1. PLAYLIST COMPLÈTE (1 seul ID de playlist + nombre d'épisodes) -->
         <div class="video-card focused" 
              data-playlist="PLKvSfulVM6uk1YPeTenXKEmI_ycJ1eY_4" 
+             data-episodes="40"
              onclick="handleCardClick(this)">
-            <span class="playlist-badge">PLAYLIST</span>
+            <span class="playlist-badge">40 حلقات</span>
             <img class="video-thumb" src="https://ytimg.com">
             <p>رماح - ذئب الجبل</p>
         </div>
 
-        <!-- VIDÉO UNIQUE (Un seul ID vidéo) -->
+        <!-- 2. VIDÉO UNIQUE (1 seul ID vidéo) -->
         <div class="video-card" 
              data-video="_kefXMBPZXo" 
              onclick="handleCardClick(this)">
@@ -212,94 +203,50 @@
         <div id="episode-list"></div>
     </div>
 
-    <!-- LECTEUR VIDÉO NATIF PUR -->
+    <!-- LECTEUR SANS SUGGESTIONS -->
     <div id="player-overlay">
-        <div id="player-status">جاري تحميل الفيديو...</div>
         <div id="player-controls">
+            <button id="switch-server-btn" class="player-btn" onclick="switchServer()">🔄 تغيير الخادم</button>
             <button id="next-ep-btn" class="player-btn" onclick="playNextEpisode()" style="display:none;">الحلقة التالية ⏭</button>
             <button id="close-btn" class="player-btn" onclick="closeVideo()">✖ إغلاق</button>
         </div>
-        <video id="native-player" controls autoplay playsinline onended="playNextEpisode()"></video>
+        <iframe id="video-frame" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
 
     <script>
-        // Serveurs Piped publics (si l'un est lent, le script passe automatiquement au suivant)
-        const API_MIRRORS = [
-            'https://kavin.rocks',
-            'https://tokhmi.xyz',
-            'https://moomoo.me',
-            'https://syncpundit.io'
+        // Serveurs Invidious sans publicité ni vidéos suggérées
+        const SERVERS = [
+            'https://nadeko.net',
+            'https://yewtu.be',
+            'https://nerdvpn.de',
+            'https://datura.network'
         ];
 
+        let serverIdx = 0;
         let mode = 'grid'; // 'grid' | 'playlist' | 'playing'
         let gridIndex = 0;
         let epIndex = 0;
 
-        let currentVideoIds = [];
+        let activePlaylistId = '';
+        let activeSingleId = '';
+        let totalEpisodes = 0;
         let currentEpisodeIdx = 0;
-        let isPlaylistMode = false;
-
-        // Requête avec bascule automatique sur les miroirs disponibles
-        async function fetchFromMirrors(path) {
-            for (let i = 0; i < API_MIRRORS.length; i++) {
-                try {
-                    const res = await fetch(API_MIRRORS[i] + path);
-                    if (res.ok) return await res.json();
-                } catch (e) {}
-            }
-            throw new Error('Aucun serveur disponible');
-        }
 
         function handleCardClick(card) {
             const title = card.querySelector('p').innerText;
-            const ytPlaylistId = card.getAttribute('data-playlist');
-            const customVideos = card.getAttribute('data-videos');
-            const singleVideo = card.getAttribute('data-video');
+            const plId = card.getAttribute('data-playlist');
+            const vidId = card.getAttribute('data-video');
 
-            if (ytPlaylistId) {
-                isPlaylistMode = true;
-                loadFullPlaylist(title, ytPlaylistId.trim());
-            } else if (customVideos) {
-                isPlaylistMode = true;
-                currentVideoIds = customVideos.split(',').map(function(id) { return id.trim(); }).filter(Boolean);
-                openEpisodeMenu(title, currentVideoIds.length);
-            } else if (singleVideo) {
-                isPlaylistMode = false;
-                currentVideoIds = [singleVideo.trim()];
+            if (plId) {
+                activePlaylistId = plId.trim();
+                activeSingleId = '';
+                totalEpisodes = parseInt(card.getAttribute('data-episodes')) || 40;
+                openEpisodeMenu(title, totalEpisodes);
+            } else if (vidId) {
+                activePlaylistId = '';
+                activeSingleId = vidId.trim();
                 document.getElementById('next-ep-btn').style.display = 'none';
-                playStream(singleVideo.trim());
-            }
-        }
-
-            // Récupère TOUS les épisodes de la playlist via son seul ID
-        async function loadFullPlaylist(title, playlistId) {
-            mode = 'playlist';
-            epIndex = 0;
-            document.getElementById('modal-title').innerText = title + ' (جاري التحميل...)';
-            const listEl = document.getElementById('episode-list');
-            listEl.innerHTML = '';
-            document.getElementById('playlist-modal').style.display = 'flex';
-
-            try {
-                const data = await fetchFromMirrors('/playlists/' + playlistId);
-                currentVideoIds = [];
-
-                if (data && data.relatedStreams) {
-                    data.relatedStreams.forEach(function(item) {
-                        if (item.url) {
-                            const match = item.url.match(/v=([^&]+)/);
-                            if (match && match[1]) currentVideoIds.push(match[1]);
-                        }
-                    });
-                }
-
-                if (currentVideoIds.length > 0) {
-                    openEpisodeMenu(title, currentVideoIds.length);
-                } else {
-                    document.getElementById('modal-title').innerText = 'تعذر تحميل القائمة';
-                }
-            } catch (err) {
-                document.getElementById('modal-title').innerText = 'خطأ في الاتصال بالخادم';
+                loadCurrentVideo();
             }
         }
 
@@ -326,70 +273,53 @@
                 })(i);
                 listEl.appendChild(btn);
             }
+
+            document.getElementById('playlist-modal').style.display = 'flex';
         }
 
         function playEpisode(idx) {
             currentEpisodeIdx = idx;
-            const hasNext = isPlaylistMode && (idx + 1 < currentVideoIds.length);
+            const hasNext = idx + 1 < totalEpisodes;
             document.getElementById('next-ep-btn').style.display = hasNext ? 'inline-block' : 'none';
-            playStream(currentVideoIds[idx]);
+            loadCurrentVideo();
         }
 
         function playNextEpisode() {
-            if (!isPlaylistMode) return;
-            if (currentEpisodeIdx + 1 < currentVideoIds.length) {
+            if (!activePlaylistId) return;
+            if (currentEpisodeIdx + 1 < totalEpisodes) {
                 playEpisode(currentEpisodeIdx + 1);
             }
         }
 
-        // Récupère le flux vidéo direct MP4 sans aucun lecteur YouTube
-        async function playStream(videoId) {
+        function switchServer() {
+            serverIdx = (serverIdx + 1) % SERVERS.length;
+            loadCurrentVideo();
+        }
+
+               function loadCurrentVideo() {
             mode = 'playing';
-            const overlay = document.getElementById('player-overlay');
-            const player = document.getElementById('native-player');
-            const status = document.getElementById('player-status');
+            const host = SERVERS[serverIdx];
+            let url = '';
 
-            overlay.style.display = 'block';
-            status.style.display = 'block';
-            status.innerText = 'جاري تحميل الفيديو...';
-            player.src = '';
-
-            try {
-                const data = await fetchFromMirrors('/streams/' + videoId);
-                let streamUrl = '';
-                if (data && data.videoStreams) {
-                    const combined = data.videoStreams.filter(function(s) {
-                        return !s.videoOnly && s.format === 'MPEG_4';
-                    });
-                    if (combined.length > 0) {
-                        combined.sort(function(a, b) { return parseInt(b.quality) - parseInt(a.quality); });
-                        streamUrl = combined[0].url;
-                    }
-                }
-
-                if (streamUrl) {
-                    status.style.display = 'none';
-                    player.src = streamUrl;
-                    player.play();
-                } else {
-                    status.innerText = 'صيغة الفيديو غير مدعومة على هذا التلفاز';
-                }
-            } catch (e) {
-                status.innerText = 'تعذر تشغيل الفيديو حالياً';
+            if (activePlaylistId) {
+                url = host + '/embed/videoseries?list=' + activePlaylistId + '&index=' + currentEpisodeIdx + '&autoplay=1&related_videos=false&comments=false';
+            } else if (activeSingleId) {
+                url = host + '/embed/' + activeSingleId + '?autoplay=1&related_videos=false&comments=false';
             }
+
+            document.getElementById('video-frame').src = url;
+            document.getElementById('player-overlay').style.display = 'block';
         }
 
         function closeVideo() {
-            const player = document.getElementById('native-player');
-            player.pause();
-            player.src = '';
             document.getElementById('player-overlay').style.display = 'none';
-            mode = isPlaylistMode ? 'playlist' : 'grid';
+            document.getElementById('video-frame').src = '';
+            mode = activePlaylistId ? 'playlist' : 'grid';
         }
 
         function closePlaylist() {
             document.getElementById('playlist-modal').style.display = 'none';
-            isPlaylistMode = false;
+            activePlaylistId = '';
             mode = 'grid';
         }
 
@@ -398,16 +328,11 @@
             const isBack = (e.keyCode === 10009 || e.keyCode === 461 || e.key === "Backspace" || e.keyCode === 27);
 
             if (mode === 'playing') {
-                const player = document.getElementById('native-player');
                 if (isBack) {
                     closeVideo();
                     e.preventDefault();
-                } else if (e.keyCode === 13) {
-                    if (player.paused) player.play(); else player.pause();
-                } else if (e.keyCode === 37) {
-                    player.currentTime = Math.max(0, player.currentTime - 15);
-                } else if (e.keyCode === 39) {
-                    player.currentTime += 15;
+                } else if (e.keyCode === 39 && activePlaylistId) {
+                    playNextEpisode();
                 }
                 return;
             }
