@@ -164,6 +164,19 @@
         .player-btn:hover, .player-btn.focused {
             background: #e50914;
         }
+
+ 	#current-ep-badge {
+            background: rgba(229, 9, 20, 0.9);
+            color: #fff;
+            border: 3px solid #fff;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            display: none;
+            align-items: center;
+        }
+
         iframe {
             width: 100%;
             height: 100%;
@@ -259,6 +272,7 @@
     <!-- LECTEUR PLEIN ÉCRAN (NE PAS TOUCHER) -->
     <div id="player-overlay">
         <div id="player-controls">
+	    <span id="current-ep-badge"></span>
             <button id="next-ep-btn" class="player-btn" onclick="playNextEpisode()" style="display:none;">الحلقة التالية ⏭</button>
             <button id="close-btn" class="player-btn" onclick="closeVideo()">✖ إغلاق</button>
         </div>
@@ -298,6 +312,7 @@
             } 
             else if (singleVideo) {
                 currentPlaylistType = null;
+                document.getElementById('current-ep-badge').style.display = 'none';
                 document.getElementById('next-ep-btn').style.display = 'none';
                 const baseUrl = 'https://youtube.com' + '/embed/';
                 startIframe(baseUrl + singleVideo.trim() + '?autoplay=1&controls=1&rel=0');
@@ -334,6 +349,9 @@
 
             function playEpisode(idx) {
             currentEpisodeIdx = idx;
+            const epBadge = document.getElementById('current-ep-badge');
+            epBadge.innerText = 'الحلقة ' + (idx + 1);
+            epBadge.style.display = 'inline-flex';
             const hasNext = idx + 1 < currentTotalEpisodes;
             document.getElementById('next-ep-btn').style.display = hasNext ? 'inline-block' : 'none';
             const baseUrl = 'https://youtube.com' + '/embed/';
@@ -412,4 +430,3 @@
     </script>
 </body>
 </html>
-
