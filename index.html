@@ -132,7 +132,7 @@
             transform: scale(1.06);
         }
 
-        /* LECTEUR SANS SUGGESTIONS */
+        /* LECTEUR SÉCURISÉ SANS SUGGESTIONS */
         #player-overlay {
             position: fixed;
             top: 0;
@@ -143,16 +143,44 @@
             display: none;
             z-index: 9999;
         }
+        /* Bloque les clics sur le titre/logo YouTube en haut */
+        #top-shield {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 85px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.95), transparent);
+            z-index: 10000;
+        }
+        /* Masque totalement les vidéos suggérées lors de la pause ou fin */
+        #pause-shield {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: calc(100% - 60px);
+            background: rgba(15, 15, 15, 0.96);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            color: #fff;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
         #player-controls {
             position: absolute;
             top: 20px;
             right: 20px;
             display: flex;
             gap: 15px;
-            z-index: 10001;
+            z-index: 10002;
         }
         .player-btn {
-            background: rgba(20, 20, 20, 0.85);
+            background: rgba(20, 20, 20, 0.9);
             color: #fff;
             border: 3px solid #fff;
             border-radius: 10px;
@@ -164,16 +192,15 @@
         .player-btn:hover, .player-btn.focused {
             background: #e50914;
         }
-        iframe {
+        #yt-player-target {
             width: 100%;
             height: 100%;
-            border: none;
         }
     </style>
 </head>
 <body>
 
-    <h1>Nouvelles Vidéos!-</h1>
+    <h1>Nouvelles Vidéos!</h1>
     
     <div class="grid" id="main-grid">
 
@@ -203,26 +230,23 @@
         <div id="episode-list"></div>
     </div>
 
-    <!-- LECTEUR SANS SUGGESTIONS -->
+    <!-- LECTEUR SÉCURISÉ -->
     <div id="player-overlay">
+        <div id="top-shield"></div>
+        <div id="pause-shield" onclick="resumeVideo()">⏸ إيقاف مؤقت (اضغط للمتابعة)</div>
         <div id="player-controls">
-            <button id="switch-server-btn" class="player-btn" onclick="switchServer()">🔄 تغيير الخادم</button>
             <button id="next-ep-btn" class="player-btn" onclick="playNextEpisode()" style="display:none;">الحلقة التالية ⏭</button>
             <button id="close-btn" class="player-btn" onclick="closeVideo()">✖ إغلاق</button>
         </div>
-        <iframe id="video-frame" allow="autoplay; fullscreen" allowfullscreen></iframe>
+        <div id="yt-player-target"></div>
     </div>
 
+    <script src="https://youtube.com"></script>
     <script>
-        // Serveurs Invidious sans publicité ni vidéos suggérées
-        const SERVERS = [
-            'https://nadeko.net',
-            'https://yewtu.be',
-            'https://nerdvpn.de',
-            'https://datura.network'
-        ];
+        let ytPlayer = null;
+        let apiReady = false;
+        let pendingAction = null;
 
-        let serverIdx = 0;
         let mode = 'grid'; // 'grid' | 'playlist' | 'playing'
         let gridIndex = 0;
         let epIndex = 0;
@@ -231,6 +255,14 @@
         let activeSingleId = '';
         let totalEpisodes = 0;
         let currentEpisodeIdx = 0;
+
+        function onYouTubeIframeAPIReady() {
+            apiReady = true;
+            if (pendingAction) {
+                pendingAction();
+                pendingAction = null;
+            }
+        }
 
         function handleCardClick(card) {
             const title = card.querySelector('p').innerText;
@@ -246,7 +278,7 @@
                 activePlaylistId = '';
                 activeSingleId = vidId.trim();
                 document.getElementById('next-ep-btn').style.display = 'none';
-                loadCurrentVideo();
+                startSecurePlayer(null, activeSingleId, 0);
             }
         }
 
@@ -281,7 +313,7 @@
             currentEpisodeIdx = idx;
             const hasNext = idx + 1 < totalEpisodes;
             document.getElementById('next-ep-btn').style.display = hasNext ? 'inline-block' : 'none';
-            loadCurrentVideo();
+            startSecurePlayer(activePlaylistId, null, idx);
         }
 
         function playNextEpisode() {
@@ -291,29 +323,71 @@
             }
         }
 
-        function switchServer() {
-            serverIdx = (serverIdx + 1) % SERVERS.length;
-            loadCurrentVideo();
+        function resumeVideo() {
+            document.getElementById('pause-shield').style.display = 'none';
+            if (ytPlayer && typeof ytPlayer.playVideo === 'function') {
+                ytPlayer.playVideo();
+            }
         }
 
-               function loadCurrentVideo() {
+        function startSecurePlayer(playlistId, videoId, index) {
             mode = 'playing';
-            const host = SERVERS[serverIdx];
-            let url = '';
-
-            if (activePlaylistId) {
-                url = host + '/embed/videoseries?list=' + activePlaylistId + '&index=' + currentEpisodeIdx + '&autoplay=1&related_videos=false&comments=false';
-            } else if (activeSingleId) {
-                url = host + '/embed/' + activeSingleId + '?autoplay=1&related_videos=false&comments=false';
-            }
-
-            document.getElementById('video-frame').src = url;
+            document.getElementById('pause-shield').style.display = 'none';
             document.getElementById('player-overlay').style.display = 'block';
+
+            const run = function() {
+                if (ytPlayer && typeof ytPlayer.loadPlaylist === 'function') {
+                    if (playlistId) {
+                        ytPlayer.loadPlaylist({ list: playlistId, listType: 'playlist', index: index });
+                    } else {
+                        ytPlayer.loadVideoById(videoId);
+                    }
+                    return;
+                }
+
+                const vars = { autoplay: 1, controls: 1, rel: 0, modestbranding: 1, iv_load_policy: 3 };
+                if (playlistId) {
+                    vars.listType = 'playlist';
+                    vars.list = playlistId;
+                    vars.index = index;
+                }
+
+                ytPlayer = new YT.Player('yt-player-target', {
+                    host: 'https://youtube-nocookie.com',
+                    videoId: videoId || '',
+                    playerVars: vars,
+                    events: {
+                        onReady: function(e) {
+                            if (playlistId) e.target.playVideoAt(index);
+                            else e.target.playVideo();
+                        },
+                        onStateChange: function(e) {
+                            if (e.data === YT.PlayerState.PAUSED) {
+                                document.getElementById('pause-shield').style.display = 'flex';
+                            } else if (e.data === YT.PlayerState.PLAYING) {
+                                document.getElementById('pause-shield').style.display = 'none';
+                            } else if (e.data === YT.PlayerState.ENDED) {
+                                if (activePlaylistId && currentEpisodeIdx + 1 < totalEpisodes) {
+                                    playNextEpisode();
+                                } else {
+                                    closeVideo();
+                                }
+                            }
+                        }
+                    }
+                });
+            };
+
+            if (apiReady) run();
+            else pendingAction = run;
         }
 
         function closeVideo() {
+            document.getElementById('pause-shield').style.display = 'none';
             document.getElementById('player-overlay').style.display = 'none';
-            document.getElementById('video-frame').src = '';
+            if (ytPlayer && typeof ytPlayer.stopVideo === 'function') {
+                ytPlayer.stopVideo();
+            }
             mode = activePlaylistId ? 'playlist' : 'grid';
         }
 
@@ -331,6 +405,10 @@
                 if (isBack) {
                     closeVideo();
                     e.preventDefault();
+                } else if (e.keyCode === 13 && ytPlayer) {
+                    const state = ytPlayer.getPlayerState();
+                    if (state === YT.PlayerState.PLAYING) ytPlayer.pauseVideo();
+                    else resumeVideo();
                 } else if (e.keyCode === 39 && activePlaylistId) {
                     playNextEpisode();
                 }
@@ -365,3 +443,5 @@
     </script>
 </body>
 </html>
+
+
