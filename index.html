@@ -143,7 +143,6 @@
             display: none;
             z-index: 9999;
         }
-        /* Bloque les clics sur le titre/logo YouTube en haut */
         #top-shield {
             position: absolute;
             top: 0;
@@ -153,7 +152,6 @@
             background: linear-gradient(to bottom, rgba(0,0,0,0.95), transparent);
             z-index: 10000;
         }
-        /* Masque totalement les vidéos suggérées lors de la pause ou fin */
         #pause-shield {
             position: absolute;
             top: 0;
@@ -247,7 +245,7 @@
         let apiReady = false;
         let pendingAction = null;
 
-        let mode = 'grid'; // 'grid' | 'playlist' | 'playing'
+        let mode = 'grid';
         let gridIndex = 0;
         let epIndex = 0;
 
@@ -336,16 +334,20 @@
             document.getElementById('player-overlay').style.display = 'block';
 
             const run = function() {
-                if (ytPlayer && typeof ytPlayer.loadPlaylist === 'function') {
-                    if (playlistId) {
-                        ytPlayer.loadPlaylist({ list: playlistId, listType: 'playlist', index: index });
-                    } else {
-                        ytPlayer.loadVideoById(videoId);
-                    }
-                    return;
+                if (ytPlayer && typeof ytPlayer.destroy === 'function') {
+                    ytPlayer.destroy();
+                    ytPlayer = null;
                 }
 
-                const vars = { autoplay: 1, controls: 1, rel: 0, modestbranding: 1, iv_load_policy: 3 };
+                const vars = {
+                    autoplay: 1,
+                    controls: 1,
+                    rel: 0,
+                    modestbranding: 1,
+                    iv_load_policy: 3,
+                    origin: window.location.origin
+                };
+
                 if (playlistId) {
                     vars.listType = 'playlist';
                     vars.list = playlistId;
@@ -353,13 +355,12 @@
                 }
 
                 ytPlayer = new YT.Player('yt-player-target', {
-                    host: 'https://youtube-nocookie.com',
+                    host: 'https://youtube.com',
                     videoId: videoId || '',
                     playerVars: vars,
                     events: {
                         onReady: function(e) {
-                            if (playlistId) e.target.playVideoAt(index);
-                            else e.target.playVideo();
+                            e.target.playVideo();
                         },
                         onStateChange: function(e) {
                             if (e.data === YT.PlayerState.PAUSED) {
@@ -385,8 +386,9 @@
         function closeVideo() {
             document.getElementById('pause-shield').style.display = 'none';
             document.getElementById('player-overlay').style.display = 'none';
-            if (ytPlayer && typeof ytPlayer.stopVideo === 'function') {
-                ytPlayer.stopVideo();
+            if (ytPlayer && typeof ytPlayer.destroy === 'function') {
+                ytPlayer.destroy();
+                ytPlayer = null;
             }
             mode = activePlaylistId ? 'playlist' : 'grid';
         }
@@ -397,7 +399,6 @@
             mode = 'grid';
         }
 
-        // Navigation télécommande TV
         document.addEventListener('keydown', function(e) {
             const isBack = (e.keyCode === 10009 || e.keyCode === 461 || e.key === "Backspace" || e.keyCode === 27);
 
