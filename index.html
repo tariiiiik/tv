@@ -176,27 +176,49 @@
     <h1>Nouvelles Vidéos!</h1>
     
     <div class="grid" id="main-grid">
-        <!-- PLAYLIST : Remi (دروب ريمي) -->
-        <div class="video-card focused" onclick="openPlaylist('remi')">
-            <span class="playlist-badge">PLAYLIST</span>
-            <img class="video-thumb" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3PgwtbZ1uSg9hhZSxySNN21ueBlWY8pN8CKv4aFp51g&s=10">
-            <p>دروب ريمي - الحلقات</p>
+
+        <!-- =======================================================
+             1. PLAYLIST YOUTUBE COMPLÈTE (ID Playlist + Nb d'épisodes)
+             ======================================================= -->
+        <div class="video-card focused" 
+             data-playlist="PLKvSfulVM6uk1YPeTenXKEmI_ycJ1eY_4" 
+             data-episodes="40" 
+             onclick="handleCardClick(this)">
+            <span class="playlist-badge">40 حلقات</span>
+            <img class="video-thumb" src="https://ytimg.com">
+            <p>رماح - ذئب الجبل</p>
         </div>
 
-        <!-- VIDÉO UNIQUE (Votre exemple fonctionnel) -->
-        <div class="video-card" onclick="playSingleVideo('_kefXMBPZXo')">
-            <img class="video-thumb" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3PgwtbZ1uSg9hhZSxySNN21ueBlWY8pN8CKv4aFp51g&s=10">
+        <!-- =======================================================
+             2. PLAYLIST MANUELLE (Liste d'IDs séparés par des virgules)
+             ======================================================= -->
+        <div class="video-card" 
+             data-videos="_kefXMBPZXo, Tk5OHXsUZvc, niScxEoFrbY" 
+             onclick="handleCardClick(this)">
+            <span class="playlist-badge">PLAYLIST</span>
+            <img class="video-thumb" src="https://gstatic.com">
+            <p>دروب ريمي - مختارات</p>
+        </div>
+
+        <!-- =======================================================
+             3. VIDÉO UNIQUE (Un seul ID vidéo)
+             ======================================================= -->
+        <div class="video-card" 
+             data-video="_kefXMBPZXo" 
+             onclick="handleCardClick(this)">
+            <img class="video-thumb" src="https://gstatic.com">
             <p>دروب ريمي الحلقة 2</p>
         </div>
+
     </div>
 
-    <!-- FENÊTRE DE SÉLECTION D'ÉPISODE -->
+    <!-- FENÊTRE DE SÉLECTION D'ÉPISODE (NE PAS TOUCHER) -->
     <div id="playlist-modal">
         <h2 id="modal-title"></h2>
         <div id="episode-list"></div>
     </div>
 
-    <!-- LECTEUR PLEIN ÉCRAN -->
+    <!-- LECTEUR PLEIN ÉCRAN (NE PAS TOUCHER) -->
     <div id="player-overlay">
         <div id="player-controls">
             <button id="next-ep-btn" class="player-btn" onclick="playNextEpisode()" style="display:none;">الحلقة التالية ⏭</button>
@@ -206,41 +228,51 @@
     </div>
 
     <script>
-        // 1. AJOUTEZ VOS PLAYLISTS ICI (ajoutez simplement les IDs des vidéos)
-        const playlists = {
-            remi: {
-                title: "دروب ريمي",
-                episodes: [
-                    { label: "الحلقة 1", id: "_kefXMBPZXo" },
-                    { label: "الحلقة 2", id: "_kefXMBPZXo" },
-                    { label: "الحلقة 3", id: "_kefXMBPZXo" }
-                ]
-            }
-        };
-
         let mode = 'grid'; // 'grid' | 'playlist' | 'playing'
         let gridIndex = 0;
         let epIndex = 0;
-        let activePlaylistKey = null;
-        let activeEpisodeIdx = 0;
 
-        // Lancer une vidéo seule
-        function playSingleVideo(videoId) {
-            activePlaylistKey = null;
-            document.getElementById('next-ep-btn').style.display = 'none';
-            startIframe(videoId);
+        // Variables de la playlist en cours
+        let currentPlaylistType = null; // 'youtube' | 'custom' | null
+        let currentPlaylistId = '';
+        let currentCustomIds = [];
+        let currentTotalEpisodes = 0;
+        let currentEpisodeIdx = 0;
+
+        // Lit automatiquement les infos directement depuis le <div> cliqué
+        function handleCardClick(card) {
+            const title = card.querySelector('p').innerText;
+            const ytPlaylistId = card.getAttribute('data-playlist');
+            const customVideos = card.getAttribute('data-videos');
+            const singleVideo = card.getAttribute('data-video');
+
+            // Cas 1 : Playlist YouTube complète (data-playlist + data-episodes)
+            if (ytPlaylistId) {
+                currentPlaylistType = 'youtube';
+                currentPlaylistId = ytPlaylistId;
+                currentTotalEpisodes = parseInt(card.getAttribute('data-episodes')) || 1;
+                openEpisodeMenu(title, currentTotalEpisodes);
+            } 
+            // Cas 2 : Liste manuelle d'IDs (data-videos="id1, id2, ...")
+            else if (customVideos) {
+                currentPlaylistType = 'custom';
+                currentCustomIds = customVideos.split(',').map(id => id.trim()).filter(Boolean);
+                currentTotalEpisodes = currentCustomIds.length;
+                openEpisodeMenu(title, currentTotalEpisodes);
+            } 
+            // Cas 3 : Vidéo unique (data-video="id")
+            else if (singleVideo) {
+                currentPlaylistType = null;
+                document.getElementById('next-ep-btn').style.display = 'none';
+                startIframe("https://youtube.com" + singleVideo.trim() + "?autoplay=1&controls=1&rel=0");
+            }
         }
 
-        // Ouvrir le menu d'une playlist
-        function openPlaylist(key) {
-            const pl = playlists[key];
-            if (!pl) return;
-
-            activePlaylistKey = key;
+        function openEpisodeMenu(title, count) {
             mode = 'playlist';
             epIndex = 0;
+            document.getElementById('modal-title').innerText = title;
 
-            document.getElementById('modal-title').innerText = pl.title;
             const listEl = document.getElementById('episode-list');
             listEl.innerHTML = '';
 
@@ -251,50 +283,52 @@
             backBtn.onclick = closePlaylist;
             listEl.appendChild(backBtn);
 
-            // Boutons des épisodes
-            pl.episodes.forEach((ep, idx) => {
+                         // Création automatique des boutons d'épisodes
+            for (let i = 0; i < count; i++) {
                 const btn = document.createElement('button');
                 btn.className = 'ep-btn';
-                btn.innerText = ep.label;
-                btn.onclick = () => playPlaylistEpisode(key, idx);
+                btn.innerText = `الحلقة ${i + 1}`;
+                btn.onclick = () => playEpisode(i);
                 listEl.appendChild(btn);
-            });
+            }
 
             document.getElementById('playlist-modal').style.display = 'flex';
         }
 
-        function playPlaylistEpisode(key, idx) {
-            activePlaylistKey = key;
-            activeEpisodeIdx = idx;
-            const pl = playlists[key];
-            const hasNext = idx + 1 < pl.episodes.length;
+        function playEpisode(idx) {
+            currentEpisodeIdx = idx;
+            const hasNext = idx + 1 < currentTotalEpisodes;
             document.getElementById('next-ep-btn').style.display = hasNext ? 'inline-block' : 'none';
-            startIframe(pl.episodes[idx].id);
-        }
 
-        function playNextEpisode() {
-            if (!activePlaylistKey) return;
-            const pl = playlists[activePlaylistKey];
-            if (activeEpisodeIdx + 1 < pl.episodes.length) {
-                playPlaylistEpisode(activePlaylistKey, activeEpisodeIdx + 1);
+            if (currentPlaylistType === 'youtube') {
+                startIframe(`https://youtube.com{currentPlaylistId}&index=${idx}&autoplay=1&controls=1&rel=0`);
+            } else if (currentPlaylistType === 'custom') {
+                startIframe(`https://youtube.com{currentCustomIds[idx]}?autoplay=1&controls=1&rel=0`);
             }
         }
 
-        function startIframe(videoId) {
+        function playNextEpisode() {
+            if (!currentPlaylistType) return;
+            if (currentEpisodeIdx + 1 < currentTotalEpisodes) {
+                playEpisode(currentEpisodeIdx + 1);
+            }
+        }
+
+        function startIframe(url) {
             mode = 'playing';
-            document.getElementById('video-frame').src = "https://www.youtube.com/embed/" + videoId + "?autoplay=1&controls=1&rel=0";
+            document.getElementById('video-frame').src = url;
             document.getElementById('player-overlay').style.display = 'block';
         }
 
         function closeVideo() {
             document.getElementById('player-overlay').style.display = 'none';
             document.getElementById('video-frame').src = "";
-            mode = activePlaylistKey ? 'playlist' : 'grid';
+            mode = currentPlaylistType ? 'playlist' : 'grid';
         }
 
         function closePlaylist() {
             document.getElementById('playlist-modal').style.display = 'none';
-            activePlaylistKey = null;
+            currentPlaylistType = null;
             mode = 'grid';
         }
 
@@ -306,8 +340,7 @@
                 if (isBack) {
                     closeVideo();
                     e.preventDefault();
-                } else if (e.keyCode === 39 && activePlaylistKey) { 
-                    // Flèche droite pendant la lecture = épisode suivant
+                } else if (e.keyCode === 39 && currentPlaylistType) { 
                     playNextEpisode();
                 }
                 return;
