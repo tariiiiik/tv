@@ -1,1 +1,432 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espace Vidéo Sécurisé</title>
+    <style>
+        body {
+            margin: 0;
+            background-color: #141414;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            overflow-x: hidden;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh; 
+            padding: 20px 0;
+            box-sizing: border-box;
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            color: #e50914;
+        }
+        .grid {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+            max-width: 90%;
+        }
+        .video-card {
+            background: #222;
+            border: 4px solid transparent;
+            border-radius: 20px;
+            width: 250px;
+            height: auto; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+            padding: 15px;
+            box-sizing: border-box;
+            overflow: hidden;
+            position: relative;
+        }
+        .video-card:hover, .video-card.focused {
+            border-color: #ffffff;
+            transform: scale(1.05);
+            background: #333;
+        }
+        .playlist-badge {
+            position: absolute;
+            top: 22px;
+            right: 22px;
+            background: rgba(229, 9, 20, 0.95);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        .video-thumb {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            object-position: center;
+            border-radius: 12px;
+        }
+        .video-card p {
+            margin: 15px 0 5px 0;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #fff;
+            width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
 
+        /* MENU DES ÉPISODES DE LA PLAYLIST */
+        #playlist-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(20, 20, 20, 0.96);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9998;
+            padding: 30px;
+            box-sizing: border-box;
+        }
+        #playlist-modal h2 {
+            color: #e50914;
+            font-size: 2rem;
+            margin-bottom: 25px;
+        }
+        #episode-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            max-width: 85%;
+            max-height: 65vh;
+            overflow-y: auto;
+            padding: 10px;
+        }
+        .ep-btn {
+            background: #222;
+            color: #fff;
+            border: 4px solid transparent;
+            border-radius: 14px;
+            padding: 18px 28px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+        .ep-btn:hover, .ep-btn.focused {
+            border-color: #ffffff;
+            background: #e50914;
+            transform: scale(1.06);
+        }
+
+        /* LECTEUR VIDÉO */
+        #player-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            display: none;
+            z-index: 9999;
+        }
+        #player-controls {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 15px;
+            z-index: 10000;
+        }
+        .player-btn {
+            background: rgba(20, 20, 20, 0.85);
+            color: #fff;
+            border: 3px solid #fff;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .player-btn:hover, .player-btn.focused {
+            background: #e50914;
+        }
+
+ 	#current-ep-badge {
+            background: rgba(229, 9, 20, 0.9);
+            color: #fff;
+            border: 3px solid #fff;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            display: none;
+            align-items: center;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+    <h1> مرحبا بالأبطال في المحتوى التعليمي </h1>
+    
+    <div class="grid" id="main-grid">
+
+
+        <!-- =======================================================
+             2. PLAYLIST MANUELLE (Liste d'IDs séparés par des virgules)
+             ======================================================= -->
+        
+        <div class="video-card" 
+             data-videos="7zRv93Go4mo, BQ5avm4f_VM, p6_82Nt0MCo, Grn9dqhrWRc, gcKfze0Emf4, uRGMzYEtgvI, BZznbRxq5g8, HmAQPcfhUDQ, vG1Lh4xGfuI, CM-9vLLKcwk, SLj_2SsNLaU, Yr_gxJiP730, wR2MVoleOrU, -hmFVdNJsaI, HzcLLA4cSe0, xPB3aZSdH1Q, sYt09y8TKuo, O1L2LI8lj2U, r79X6pqCiGE, Qqpro3t_fac, ssMzsLXlZXg, YnT9QBAchyo, Q2id-TjzMRg, -pZH4b4u0I0, cqZSRT1Mn3g, 5OlmpGwvCLU, S4l9E763_7A, oNMpbbdCPOk, R7zFPvaeJYY, q7vDC8Dz60M, R4xcVhw6GC8, dWvNIi4P5V8, Oo1m3Bb_huA, dsWOCT1kAvk, kRI0vJjOho4, Oca9oTFK93s, RsolGq0ups8, iN1cSzYBPmQ, TZhqCZTNBxo, s2isguacqpA" 
+             onclick="handleCardClick(this)">
+            <span class="playlist-badge">PLAYLIST</span>
+            <img class="video-thumb" src="https://i.ytimg.com/vi/7zRv93Go4mo/hq720.jpg?sqp=-oaymwEXCK4FEIIDSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLBC8L3_4vayZG4tL3oJOn3iHGpRYA">
+            <p>رماح - ذئب الجبل</p>
+        </div>
+
+        <div class="video-card" 
+             data-videos="vctkTScFpQU, wmNYWokx5YU, GV7ul3d5XfA, OfaMc7MagUQ, wCv0wVxgcRc, wqL8o1Zq4pI, dATGBZ3UlWc, t2Eyd-oSCAY, fw8NCpvonb8, baGqNBUXt4c, OGGzxULZVFw, xaHTFYvY9FE, lF9UFCfUwhk, m6mjUC4VGhI, dmKGm8xV4vU, oy5LBZyH3x4, EWskQfch36o, wGkTz8IdwtE, 9yBK2Lq_yFo, _ElwDnZXIck, VPcqJMQCSf4, ATRG90QPBMk, wGcBIBd_Fjk, 8bnmxd2DV6I, 8qIFPLKxLUY, fYuVL2AiSo8, 3F4ZeJwIWeg, arWMPxKWqXg, yZ7omYZyIrE, IOylax3TSOU, bpnBNWexTyk, O03_fb-erfs, CSf4YQRcIoc, Wyk5f6QqrjY, 1yv3H0xQd8s, 5Z9T15EU-nM, h-gHlupo25Y, M9Drv9S_mR8, ApCYkP0_VB0, PqTIrHLKKg8, zzpJdKNsLh0, 4iryn7emUq4, FLs_5YitQNk, x8M7SU9StJM, u676aYa32MU, qztIPzCpasY, -Ab0GJ3GXFE, fr6jl1FJFlA, oigx9azjlaw, K2l1O1R5VFM, zkCdP1dpNUI, JsYnuws-QNo, PVMHDc7x_0g, P5qlAeW8110, L5DGbEYcaoE, odY8A4vivMs, 1ABZofwiUKo, XvifIYT7jOE, k92df5QifgQ, e0RBnmiG0jY, EKMxcczKKic, fqD1pK_cuCM, 3tZBR7wgUF8, jAkJyPTes9s, 9TB1IhpRgBg, u16EbpjRDOg, 0lUPV-961e0, FqkFkPtmbt4, XQVnZZ5FM9A, wNyFy89zai8, BTueO98YIPA, -uh5FPL_2Bk, D69zPHtXHnI, Hp6oECaBTgg, b-Oq-ryokQ8, FwN5EnX3GvU, mNt90E2OFQw
+" 
+             onclick="handleCardClick(this)">
+            <span class="playlist-badge">PLAYLIST</span>
+            <img class="video-thumb" src="https://i.ytimg.com/vi/o8uEdkEDg7I/maxresdefault.jpg">
+            <p> مغامرات منصور </p>
+        </div>
+        
+        <div class="video-card" 
+             data-videos="YFJaEWa5JwM, RT3_oaNQX2k, 92MREqQwE7U, RsYeZlUbvio, SgZk6PmKwRw, TJRE6_MFuKA, ikTgG36vh1A, eQNMN-_QzgA, ypto9LxlAgY, 20fIB_dv5Ms, zhUM6kVGk90, HJ8iaVfOIXk, 9dvBp3LeTMY, 6U2Fi-fKlqE, 9vuGeW9VguY, ugWGWkVja9o, Aj-Qy5qIH_s, x9HTlDcii1A, ims9qsRc1P4, SyYLvmTQFCI, p_p5IDvMpmc, Z63zy90EIt0, EoSgMk5xVBE, xM4DSbXtmc0, Wh7mpGZ-ew0, rxuNkgPpUso, -MLRlsluhpQ, xjg9CSSuJrQ, OTKXsC0r5co, tL7l0DhjNDQ, JWdswOHTgHk, Y1GrLaYdHEI, EzVdNBigc-Q, Cg7Ehcp2bG0, 0efP81LlJd4, lJ-_tREA6Wg, OIfzqoNDW0c, 0malxyE01oM, Z7rmAgFrVpg, yvIXhd3XBvU, sISHFN5JZ2o, jIGmh2M0f8A, JvKk16XVyrs, VbEqZ_dUlX8, ESGwULPixZ0, q2_E7DzQLQw, _TqjxsvPUqk, ovSiyeRjYcY, BVlXKcBV07M, vUKbyMqSknk, bnAKPcWRaog" 
+             onclick="handleCardClick(this)">
+            <span class="playlist-badge">PLAYLIST</span>
+            <img class="video-thumb" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTGz8vMR_FYIwMsSYwI9XBQKjCr12EDeobCzkjZfp6-JHeCeY65U10owRQ&s=10">
+            <p> الملك الاسد سمبا </p>
+        </div>
+        
+        <div class="video-card" 
+             data-videos="MEiEZuq6NHs, zBbdvJ9_q7w, gkJ3S2srXX4, -gSEjZY4DkM, sHHKX4DPbrA, 1RLmqXOwY28, G1tP9MH5dmo, 1MXuzDQFS5w, F-2u6cw4AS4, B71gL_B1Am4, HYLdO3-uiOI, 5cL5Q5hgusQ, CIPbECDkhOA, Y78yxILS50A, ztt3SmfO-sE, 6OFYWhp9O90, z4UEkdoFo1M, MOXqrDRATiM, xpnLt0DQDkk, qoblZzFukaY, ko_v9W0zy88, jXh4dYL8LFg, 0LbJZGkSz-I, 6zlut-q9va4, K6nJyDG9lmE, DBf2cW-NQaM, su7EEAucG-E, 0JZMuQgz1m4, 157n6KcJy6U, y6sA_tC2kGI, BMcyZvP6MLk, 6zMlPmGhO_A" 
+             onclick="handleCardClick(this)">
+            <span class="playlist-badge">PLAYLIST</span>
+            <img class="video-thumb" src="https://i.ytimg.com/vi/MEiEZuq6NHs/hq720.jpg?sqp=-oaymwExCK4FEIIDSFryq4qpAyMIARUAAIhCGAHwAQH4Af4JgALQBYoCDAgAEAEYLSBWKH8wDw==&rs=AOn4CLA_S0YKUmS1Pi7uTRYLnlx0I8aedQ">
+            <p>حلقات السنافر الجديدة | The Smurfs 3D </p>
+        </div>
+
+        <div class="video-card" 
+             data-videos="lsovz0xe1zs, _kefXMBPZXo, ibZVeK425xI, qZlx2XzMYIo, chWbpJ9ehww" 
+             onclick="handleCardClick(this)">
+            <span class="playlist-badge">PLAYLIST</span>
+            <img class="video-thumb" src="https://hkaya.info/sites/default/files/remi_0.jpg">
+            <p>دروب ريمي - مختارات</p>
+        </div>
+        <div class="video-card" 
+             data-videos="pB7uZzu2dLI, 8UTKSiLnL7o, MLuVgXMFAJs, 8fAUzFl5eRI, 8HOQIKt3uUQ, JifgWr2Xo0M, RJpQo78JvT8, DdPCewixmUk, AS0SIybXFGg, ZBYdoe5fNa4, I1dUAtzk5gM, SGVaXPc__g0, FTPhkGxAA3g, LZzTxnKPo5w, 6AuGZgzuUd0, mbmCUY8iaJA, N8CUpZr8SHk, VQpvw49HG0Q, K2KHCxpGJ1s, wVd6CdWhwhM, k4nk2i6PEQo, SmyDB6MxvjM, Yfxzxd25s_s, iWLabR0VJqE, bmIRaxIlGj4, PK91XcehU8I, -7Dvnyg8q3k, QK2gqqETvDw, 6zifF1cJJkU, pekXxazOgsg, xrtXvmyHxEA" 
+             onclick="handleCardClick(this)">
+            <span class="playlist-badge">PLAYLIST</span>
+            <img class="video-thumb" src="https://cdn-images.dzcdn.net/images/cover/a59b95deea4e772259d6dd39b460fc2e/0x1900-000000-80-0-0.jpg">
+            <p> قصص الأنبياء - الشيخ نبيل العوضي </p>
+        </div>
+
+        <!-- =======================================================
+             3. VIDÉO UNIQUE (Un seul ID vidéo)
+             ======================================================= -->
+        <div class="video-card" 
+             data-video="zndeeQuXUsY" 
+             onclick="handleCardClick(this)">
+            <img class="video-thumb" src="https://i.ytimg.com/vi/nzHST7iBWgc/maxresdefault.jpg">
+            <p>Opération Panda - Film complet HD en français (Comédie, Aventure, Animaux)</p>
+        </div>
+        
+        
+        <div class="video-card" 
+             data-video="HuWevO-cg2Q" 
+             onclick="handleCardClick(this)">
+            <img class="video-thumb" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQPyf9YtMlwOIve1ExSvcyF6Bz_KSt821-HAEvrg-3LcyIi4MlJxswO8eGp&s=10">
+            <p>عمر وهناء مفقودان 😨😱 | سلسلة وأناشيد إسلامية للأطفال | عمر وهناء إنجليزي</p>
+        </div>
+
+    </div>
+
+    <!-- FENÊTRE DE SÉLECTION D'ÉPISODE (NE PAS TOUCHER) -->
+    <div id="playlist-modal">
+        <h2 id="modal-title"></h2>
+        <div id="episode-list"></div>
+    </div>
+
+    <!-- LECTEUR PLEIN ÉCRAN (NE PAS TOUCHER) -->
+    <div id="player-overlay">
+        <div id="player-controls">
+	    <span id="current-ep-badge"></span>
+            <button id="next-ep-btn" class="player-btn" onclick="playNextEpisode()" style="display:none;">الحلقة التالية ⏭</button>
+            <button id="close-btn" class="player-btn" onclick="closeVideo()">✖ إغلاق</button>
+        </div>
+        <iframe id="video-frame" allow="autoplay; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+
+    <script>
+        let mode = 'grid'; // 'grid' | 'playlist' | 'playing'
+        let gridIndex = 0;
+        let epIndex = 0;
+
+        // Variables de la playlist en cours
+        let currentPlaylistType = null; // 'youtube' | 'custom' | null
+        let currentPlaylistId = '';
+        let currentCustomIds = [];
+        let currentTotalEpisodes = 0;
+        let currentEpisodeIdx = 0;
+
+        // Lit automatiquement les infos directement depuis le <div> cliqué
+        function handleCardClick(card) {
+            const title = card.querySelector('p').innerText;
+            const ytPlaylistId = card.getAttribute('data-playlist');
+            const customVideos = card.getAttribute('data-videos');
+            const singleVideo = card.getAttribute('data-video');
+
+            if (ytPlaylistId) {
+                currentPlaylistType = 'youtube';
+                currentPlaylistId = ytPlaylistId;
+                currentTotalEpisodes = parseInt(card.getAttribute('data-episodes')) || 1;
+                openEpisodeMenu(title, currentTotalEpisodes);
+            } 
+            else if (customVideos) {
+                currentPlaylistType = 'custom';
+                currentCustomIds = customVideos.split(',').map(function(id) { return id.trim(); }).filter(Boolean);
+                currentTotalEpisodes = currentCustomIds.length;
+                openEpisodeMenu(title, currentTotalEpisodes);
+            } 
+            else if (singleVideo) {
+                currentPlaylistType = null;
+                document.getElementById('current-ep-badge').style.display = 'none';
+                document.getElementById('next-ep-btn').style.display = 'none';
+                const baseUrl = 'https://youtube.com' + '/embed/';
+                startIframe(baseUrl + singleVideo.trim() + '?autoplay=1&controls=1&rel=0');
+            }
+        }
+
+        function openEpisodeMenu(title, count) {
+            mode = 'playlist';
+            epIndex = 0;
+            document.getElementById('modal-title').innerText = title;
+
+            const listEl = document.getElementById('episode-list');
+            listEl.innerHTML = '';
+
+            // Bouton Retour
+            const backBtn = document.createElement('button');
+            backBtn.className = 'ep-btn focused';
+            backBtn.innerText = '⬅ رجوع';
+            backBtn.onclick = closePlaylist;
+            listEl.appendChild(backBtn);
+
+                         // Création automatique des boutons d'épisodes
+                for (let i = 0; i < count; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'ep-btn';
+                btn.innerText = 'الحلقة ' + (i + 1);
+                btn.onclick = function() { playEpisode(i); };
+                listEl.appendChild(btn);
+            }
+
+
+            document.getElementById('playlist-modal').style.display = 'flex';
+        }
+
+            function playEpisode(idx) {
+            currentEpisodeIdx = idx;
+            const epBadge = document.getElementById('current-ep-badge');
+            epBadge.innerText = 'الحلقة ' + (idx + 1);
+            epBadge.style.display = 'inline-flex';
+            const hasNext = idx + 1 < currentTotalEpisodes;
+            document.getElementById('next-ep-btn').style.display = hasNext ? 'inline-block' : 'none';
+            const baseUrl = 'https://youtube.com' + '/embed/';
+
+            if (currentPlaylistType === 'youtube') {
+                startIframe(baseUrl + 'videoseries?list=' + currentPlaylistId + '&index=' + idx + '&autoplay=1&controls=1&rel=0');
+            } else if (currentPlaylistType === 'custom') {
+                startIframe(baseUrl + currentCustomIds[idx] + '?autoplay=1&controls=1&rel=0');
+            }
+        }
+
+
+        function playNextEpisode() {
+            if (!currentPlaylistType) return;
+            if (currentEpisodeIdx + 1 < currentTotalEpisodes) {
+                playEpisode(currentEpisodeIdx + 1);
+            }
+        }
+
+        function startIframe(url) {
+            mode = 'playing';
+            document.getElementById('video-frame').src = url;
+            document.getElementById('player-overlay').style.display = 'block';
+        }
+
+        function closeVideo() {
+            document.getElementById('player-overlay').style.display = 'none';
+            document.getElementById('video-frame').src = "";
+            mode = currentPlaylistType ? 'playlist' : 'grid';
+        }
+
+        function closePlaylist() {
+            document.getElementById('playlist-modal').style.display = 'none';
+            currentPlaylistType = null;
+            mode = 'grid';
+        }
+
+        // Navigation télécommande TV
+        document.addEventListener('keydown', function(e) {
+            const isBack = (e.keyCode === 10009 || e.keyCode === 461 || e.key === "Backspace" || e.keyCode === 27);
+
+            if (mode === 'playing') {
+                if (isBack) {
+                    closeVideo();
+                    e.preventDefault();
+                } else if (e.keyCode === 39 && currentPlaylistType) { 
+                    playNextEpisode();
+                }
+                return;
+            }
+
+            if (mode === 'playlist') {
+                if (isBack) {
+                    closePlaylist();
+                    e.preventDefault();
+                    return;
+                }
+                const btns = document.querySelectorAll('#episode-list .ep-btn');
+                btns[epIndex].classList.remove('focused');
+                if (e.keyCode === 37 && epIndex > 0) epIndex--;
+                else if (e.keyCode === 39 && epIndex < btns.length - 1) epIndex++;
+                else if (e.keyCode === 13) btns[epIndex].click();
+                btns[epIndex].classList.add('focused');
+                btns[epIndex].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                return;
+            }
+
+            const cards = document.querySelectorAll('#main-grid .video-card');
+            if (!cards.length) return;
+            cards[gridIndex].classList.remove('focused');
+            if (e.keyCode === 37 && gridIndex > 0) gridIndex--;
+            else if (e.keyCode === 39 && gridIndex < cards.length - 1) gridIndex++;
+            else if (e.keyCode === 13) cards[gridIndex].click();
+            cards[gridIndex].classList.add('focused');
+        });
+    </script>
+</body>
+</html>
