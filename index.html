@@ -508,22 +508,26 @@
     }, 5000);
 </script>
 
-<!-- HORLOGE EN DIRECT DANS LE COIN DE L'ÉCRAN -->
+<!-- HORLOGE EN DIRECT COMPATIBLE SMART TV -->
 <div id="tv-live-clock" style="position:fixed; top:20px; left:25px; background:rgba(20,20,20,0.85); color:#fff; border:2px solid #444; border-radius:12px; padding:8px 16px; font-size:1.3rem; font-weight:bold; z-index:9000; font-family:monospace;">
-    🕒 --:--
+    🕒 00:00
 </div>
 
 <script>
     function majHorlogeTV() {
-        const now = new Date();
-        const h = String(now.getHours()).padStart(2, '0');
-        const m = String(now.getMinutes()).padStart(2, '0');
-        document.getElementById('tv-live-clock').innerText = `🕒 ${h}:${m}`;
+        var now = new Date();
+        var h = now.getHours();
+        var m = now.getMinutes();
+        h = (h < 10 ? "0" : "") + h;
+        m = (m < 10 ? "0" : "") + m;
+        var el = document.getElementById('tv-live-clock');
+        if (el) {
+            el.innerHTML = "🕒 " + h + ":" + m;
+        }
     }
     majHorlogeTV();
     setInterval(majHorlogeTV, 5000);
 </script>
-
 
 </body>
 </html>
