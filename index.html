@@ -428,5 +428,77 @@
             cards[gridIndex].classList.add('focused');
         });
     </script>
+
+<!-- =======================================================
+     BLOCAGE DES VIDÉOS UNIQUEMENT (À COLLER AVANT </body>)
+     ======================================================= -->
+<div id="time-alert-modal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(15,15,15,0.95); color:#fff; flex-direction:column; align-items:center; justify-content:center; text-align:center; z-index:15000; padding:30px; box-sizing:border-box;">
+    <div style="font-size:4.5rem; margin-bottom:15px;">⏳🚫</div>
+    <h2 style="color:#e50914; font-size:2.3rem; margin:0 0 15px 0;">انتهى وقت المشاهدة / Temps écoulé</h2>
+    <p style="font-size:1.3rem; color:#ccc; margin:6px 0;">لا يمكن تشغيل الفيديو حالياً. الأوقات المسموح بها :</p>
+    <p style="font-size:1.3rem; color:#ccc; margin:6px 0;">Lecture bloquée pour le moment. Heures autorisées :</p>
+    <div id="allowed-hours-box" style="margin:20px 0; padding:15px 30px; background:#222; border:2px solid #e50914; border-radius:15px; font-size:1.4rem; font-weight:bold;"></div>
+    <button onclick="fermerAlerteHoraire()" style="margin-top:15px; background:#e50914; color:#fff; border:3px solid #fff; border-radius:12px; padding:14px 30px; font-size:1.3rem; font-weight:bold; cursor:pointer;">⬅ رجوع / Retour</button>
+</div>
+
+<script>
+    // 1. RÈGLE TES HORAIRES ICI (Format 24h "HH:MM")
+    const CRENEAUX_AUTORISES = [
+        { debut: "06:30", fin: "09:00" },
+        { debut: "18:00", fin: "21:30" }
+    ];
+
+    function estHeureAutorisee() {
+        const now = new Date();
+        const minutesActuelles = now.getHours() * 60 + now.getMinutes();
+
+        return CRENEAUX_AUTORISES.some(c => {
+            const [hD, mD] = c.debut.split(':').map(Number);
+            const [hF, mF] = c.fin.split(':').map(Number);
+            return minutesActuelles >= (hD * 60 + mD) && minutesActuelles < (hF * 60 + mF);
+        });
+    }
+
+    function afficherAlerteHoraire() {
+        document.getElementById('allowed-hours-box').innerText = CRENEAUX_AUTORISES.map(c => `${c.debut} ➔ ${c.fin}`).join('  |  ');
+        document.getElementById('time-alert-modal').style.display = 'flex';
+    }
+
+    function fermerAlerteHoraire() {
+        document.getElementById('time-alert-modal').style.display = 'none';
+    }
+
+    // Intercepte uniquement le démarrage de la vidéo
+    const originalStartIframe = startIframe;
+    startIframe = function(url) {
+        if (!estHeureAutorisee()) {
+            afficherAlerteHoraire();
+            return;
+        }
+        originalStartIframe(url);
+    };
+
+    // Permet de fermer l'alerte avec la touche Retour ou OK de la télécommande
+    window.addEventListener('keydown', function(e) {
+        const alertModal = document.getElementById('time-alert-modal');
+        if (alertModal.style.display === 'flex') {
+            if (e.keyCode === 10009 || e.keyCode === 461 || e.key === "Backspace" || e.keyCode === 27 || e.keyCode === 13) {
+                fermerAlerteHoraire();
+                e.stopImmediatePropagation();
+                e.preventDefault();
+            }
+        }
+    }, true);
+
+    // Coupe la vidéo en cours si l'heure limite est dépassée pendant le visionnage
+    setInterval(function() {
+        if (!estHeureAutorisee() && mode === 'playing') {
+            closeVideo();
+            afficherAlerteHoraire();
+        }
+    }, 5000);
+</script>
+
+
 </body>
 </html>
