@@ -453,8 +453,8 @@
 <script>
     // 1. RÈGLE TES HORAIRES ICI (Format 24h "HH:MM")
     const CRENEAUX_AUTORISES = [
-        { debut: "06:30", fin: "09:00" },
-        { debut: "18:00", fin: "21:30" }
+        { debut: "06:30", fin: "08:00" },
+        { debut: "17:00", fin: "21:30" }
     ];
 
     function estHeureAutorisee() {
@@ -506,6 +506,22 @@
             afficherAlerteHoraire();
         }
     }, 5000);
+</script>
+
+<!-- HORLOGE EN DIRECT DANS LE COIN DE L'ÉCRAN -->
+<div id="tv-live-clock" style="position:fixed; top:20px; left:25px; background:rgba(20,20,20,0.85); color:#fff; border:2px solid #444; border-radius:12px; padding:8px 16px; font-size:1.3rem; font-weight:bold; z-index:9000; font-family:monospace;">
+    🕒 --:--
+</div>
+
+<script>
+    function majHorlogeTV() {
+        const now = new Date();
+        const h = String(now.getHours()).padStart(2, '0');
+        const m = String(now.getMinutes()).padStart(2, '0');
+        document.getElementById('tv-live-clock').innerText = `🕒 ${h}:${m}`;
+    }
+    majHorlogeTV();
+    setInterval(majHorlogeTV, 5000);
 </script>
 
 
